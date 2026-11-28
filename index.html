@@ -866,29 +866,30 @@ const DEPTS = [
     tpl:'후보 3곳 비교표 만들어줘.\n· 가격 · 이동 시간 · 평점 기준\n· 고르기 전에 확인할 조건도 적어줘' }
 ];
 
-/* characters: 8 mini pickles + chief doodle */
-const PTS_CENTER = [[36.6,44],[36.6,56],[36.6,68],[37,80],[38,86],[45,88],[60,90],[62.5,80],[63.5,68],[63.5,56],[63.5,44],[39,74]];
-const PTS_MEET   = [[8.5,42],[8,54],[8.5,64],[12,70],[18,72],[24,71],[27,68],[30.5,62],[31,50],[31,42]];
-const PTS_LOUNGE = [[73,50],[73,62],[73,74],[74,84],[77,86],[80,89],[86,89],[90,87],[92,78],[92,70]];
+/* characters: 8 mini pickles + chief doodle.  Each walker patrols a floor path
+   (ordered waypoints inside its room) with a small personal offset. */
+const PATH_CENTER = [[36.6,44],[36.6,56],[36.6,68],[37,80],[38,86],[45,88],[60,90],[62.5,80],[63.5,68],[63.5,56],[63.5,44]];
+const PATH_MEET   = [[8.5,42],[8,54],[8.5,64],[9.5,70],[14,72],[20,72],[26,71],[29,68],[30.5,60],[31,50],[31,44]];
+const PATH_LOUNGE = [[73,50],[73,62],[73,74],[74,84],[77,86],[80,89],[86,89],[90,87],[92,78],[92,70]];
 const CHARS = [
   { id:'doodle', name:'두들', role:'비서실장', kind:'doodle', color:'#FFD447', zone:'center',
-    points:PTS_CENTER, start:[63.5,56] },
+    path:PATH_CENTER, off:[0.9,0], at:8 },
   { id:'som', name:'솜', role:'일정·브리핑', kind:'pickle', color:'#A9C9F2', zone:'center',
-    points:PTS_CENTER, start:[36.6,64] },
+    path:PATH_CENTER, off:[-0.7,0.4], at:2 },
   { id:'yuri', name:'유리', role:'리포트·자료', kind:'pickle', color:'#CBD5E1', zone:'center',
-    points:PTS_CENTER, start:[63.4,72] },
+    path:PATH_CENTER, off:[1.3,0.8], at:9 },
   { id:'popo', name:'포포', role:'회의 진행', kind:'pickle', color:'#B9C2F0', zone:'center',
-    points:PTS_CENTER, start:[36.6,46] },
+    path:PATH_CENTER, off:[-1.3,-0.9], at:5 },
   { id:'lala', name:'라라', role:'여행·쇼핑', kind:'pickle', color:'#C3B4E8', zone:'meeting',
-    points:PTS_MEET, start:[8,62] },
+    path:PATH_MEET, off:[0.5,-0.4], at:2 },
   { id:'momo', name:'모모', role:'소통·메모', kind:'pickle', color:'#A9DED0', zone:'meeting',
-    points:PTS_MEET, start:[26,70] },
+    path:PATH_MEET, off:[-0.9,0.6], at:6 },
   { id:'mimi', name:'미미', role:'휴게 운영', kind:'pickle', color:'#F3BFD5', zone:'lounge',
-    points:PTS_LOUNGE, start:[73,70] },
+    path:PATH_LOUNGE, off:[0.6,0.4], at:3 },
   { id:'coco', name:'코코', role:'라운지 바리스타', kind:'pickle', color:'#A8E0E8', zone:'lounge',
-    points:PTS_LOUNGE, start:[84,88] },
+    path:PATH_LOUNGE, off:[-0.8,-0.6], at:6 },
   { id:'ruru', name:'루루', role:'리서치', kind:'pickle', color:'#D8B8E0', zone:'lounge',
-    points:PTS_LOUNGE, start:[92,78] }
+    path:PATH_LOUNGE, off:[1.3,-0.9], at:8 }
 ];
 
 const LINES = {
@@ -1031,7 +1032,7 @@ const nodes = [];
 const stageSize = () => ({ w: stage.clientWidth || 1, h: stage.clientHeight || 1 });
 
 function buildChars(){
-  CHARS.forEach((c, i) => {
+  CHARS.forEach((c) => {
     const el = document.createElement('div');
     el.className = 'char' + (c.kind === 'doodle' ? ' is-chief' : '') + ' blink';
     el.dataset.id = c.id;
@@ -1042,21 +1043,22 @@ function buildChars(){
       '<span class="tag">' + c.name + '</span>';
     layer.appendChild(el);
 
-    const [sx, sy] = c.start;
+    const path = c.path.map(p => [p[0] + c.off[0], p[1] + c.off[1]]);
+    const idx = Math.min(c.at || 0, path.length - 1);
     const node = {
-      cfg: c, el,
-      x: sx, y: sy,
-      tx: sx, ty: sy,
+      cfg: c, el, path,
+      idx, dir: idx > path.length / 2 ? -1 : 1,
+      x: path[idx][0], y: path[idx][1],
+      tx: path[idx][0], ty: path[idx][1],
       face: 1,
-      speed: 0.030 + Math.random() * 0.014,   // fraction of stage width / sec
-      pauseUntil: performance.now() + 700 + Math.random() * 2600,
-      bubbleAt: performance.now() + 2600 + Math.random() * 8000,
-      saying: 0,
-      walking: false
+      speed: 0.028 + Math.random() * 0.012,   // fraction of stage width / sec
+      pauseUntil: performance.now() + 600 + Math.random() * 3000,
+      bubbleAt: performance.now() + 2600 + Math.random() * 9000,
+      walking: false, line: ''
     };
     nodes.push(node);
     el.addEventListener('click', e => { e.stopPropagation(); reactTo(node); });
-    place(node, true);
+    place(node);
   });
 }
 
@@ -1073,33 +1075,40 @@ function place(n){
 }
 
 function pickTarget(n){
-  const pts = n.cfg.points;
-  let best = null, bestScore = -1;
-  for(let i = 0; i < 5; i++){
-    const p = pts[Math.floor(Math.random() * pts.length)];
-    const d = Math.hypot(p[0] - n.x, (p[1] - n.y) * 0.5);
-    const score = Math.random() * 14 + d;
-    if(score > bestScore){ bestScore = score; best = p; }
+  // one step along the room's floor path; bounce at the ends
+  let idx = n.idx + n.dir;
+  if(idx < 0 || idx >= n.path.length){
+    n.dir *= -1;
+    idx = n.idx + n.dir;
   }
-  // avoid standing still: require some distance
-  if(Math.hypot(best[0] - n.x, (best[1] - n.y) * 0.5) < 5){
-    best = pts[Math.floor(Math.random() * pts.length)];
-  }
-  // small per-character jitter so pickles don't stack on one dot
-  n.tx = Math.max(2, Math.min(98, best[0] + (Math.random() - 0.5) * 1.6));
-  n.ty = Math.max(30, Math.min(94, best[1] + (Math.random() - 0.5) * 1.6));
+  n.idx = Math.max(0, Math.min(n.path.length - 1, idx));
+  const p = n.path[n.idx];
+  n.tx = p[0] + (Math.random() - 0.5) * 0.5;
+  n.ty = p[1] + (Math.random() - 0.5) * 0.5;
 }
 
+const usedLines = new Set();
 function say(n, text, ms){
   const b = n.el.querySelector('.bubble');
+  if(n.line) usedLines.delete(n.line);
   b.textContent = text;
+  n.line = text;
+  usedLines.add(text);
   n.el.classList.add('say');
   clearTimeout(n.sayTimer);
-  n.sayTimer = setTimeout(() => n.el.classList.remove('say'), ms || 2800);
+  n.sayTimer = setTimeout(() => {
+    n.el.classList.remove('say');
+    usedLines.delete(text); n.line = '';
+  }, ms || 2800);
+}
+function freeLine(pool){
+  const free = pool.filter(t => !usedLines.has(t));
+  const list = free.length ? free : pool;
+  return list[Math.floor(Math.random() * list.length)];
 }
 function reactTo(n){
   const pool = LINES.react.concat(n.cfg.kind === 'doodle' ? LINES.doodle : []);
-  say(n, pool[Math.floor(Math.random() * pool.length)], 2600);
+  say(n, freeLine(pool), 2600);
   n.el.classList.add('hop');
   setTimeout(() => n.el.classList.remove('hop'), 520);
 }
@@ -1117,7 +1126,7 @@ function loop(now){
       const pool = n.cfg.kind === 'doodle' ? LINES.doodle.concat(LINES.general) :
                    (n.cfg.zone === 'lounge' ? LINES.lounge.concat(LINES.general) :
                    (n.cfg.zone === 'meeting' ? LINES.meeting.concat(LINES.general) : LINES.general));
-      say(n, pool[Math.floor(Math.random() * pool.length)]);
+      say(n, freeLine(pool));
       n.bubbleAt = now + 9000 + Math.random() * 12000;
     }
 
@@ -1131,7 +1140,8 @@ function loop(now){
     if(dist <= Math.max(2, step)){
       n.x = n.tx; n.y = n.ty;
       setWalking(n, false);
-      n.pauseUntil = now + 1200 + Math.random() * 3600;
+      n.pauseUntil = now + 1400 + Math.random() * 3800;
+      if(Math.random() < 0.22) n.dir *= -1;
       pickTarget(n);
       place(n);
       return;
@@ -1166,7 +1176,8 @@ function setMotion(on){
   stage.classList.toggle('still', !on);
   if(on){ startLoop(); }
   else{
-    nodes.forEach(n => { setWalking(n, false); n.el.classList.remove('say'); });
+    nodes.forEach(n => { setWalking(n, false); n.el.classList.remove('say'); n.line = ''; });
+    usedLines.clear();
   }
 }
 motionBtn.addEventListener('click', () => {
