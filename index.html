@@ -184,6 +184,16 @@ body.night .motion-btn{background:linear-gradient(155deg,#2a3554,#1c2439)}
   background:var(--card);border:1px solid var(--line);color:var(--ink-2);
 }
 .zone-nav button.on{background:var(--blue-soft);color:var(--blue);border-color:rgba(90,126,214,.35)}
+.work-btn{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:14px;
+  font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+  color:#fff;background:linear-gradient(150deg,#f2835a,#e2637d 60%,#c9629e);
+  border:1px solid rgba(255,255,255,.45);box-shadow:0 12px 24px -14px rgba(200,70,90,.85);
+  transition:transform .16s ease, box-shadow .2s, background .3s;
+}
+.work-btn:hover{transform:translateY(-1px);box-shadow:0 16px 28px -14px rgba(200,70,90,.9)}
+.work-btn.is-desk{background:linear-gradient(150deg,#6f8fe8,#5a7ed6 60%,#6f74d8);box-shadow:0 12px 24px -14px rgba(70,100,200,.85)}
+.work-btn .wn{font-size:10px;font-weight:700;opacity:.85;padding:2px 7px;border-radius:9px;background:rgba(255,255,255,.22)}
 
 .map-wrap{
   position:relative;isolation:isolate;border-radius:30px;overflow:hidden;
@@ -280,7 +290,52 @@ body.night .char .bubble::after{background:rgba(30,40,62,.96);border-color:rgba(
 @keyframes swingR{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
 .char.blink .eye{animation:blink 5.5s infinite}
 @keyframes blink{0%,96%,100%{transform:scaleY(1)}98%{transform:scaleY(.1)}}
-.stage.still .char.walk .bob,.stage.still .char.walk .arm-l,.stage.still .char.walk .arm-r{animation:none}
+
+/* ---------- seated & working ---------- */
+.char .feet{transition:opacity .2s ease}
+.char.sit .feet{opacity:0}
+.char.sit .body-svg{transform-box:view-box;transform-origin:50% 100%;transform:scaleY(.95)}
+.char .drop,.char .spark{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s}
+.char .drop{left:74%;top:26%;font-size:9px;line-height:1}
+.char .spark{left:16%;top:30%;font-size:9px;line-height:1;color:#fff;text-shadow:0 0 6px rgba(255,255,255,.9),0 0 10px rgba(150,190,255,.9)}
+.char.working .drop{animation:sweat 5.2s ease-in-out infinite}
+@keyframes sweat{0%,74%{opacity:0;transform:translate(0,0) scale(.6)}80%{opacity:1;transform:translate(0,2px) scale(1)}92%{opacity:.2;transform:translate(2px,11px) scale(.9)}100%{opacity:0;transform:translate(2px,13px) scale(.8)}}
+.char.working.work-typing .spark{animation:twinkle 3.2s ease-in-out infinite}
+@keyframes twinkle{0%,68%,100%{opacity:0;transform:translateY(3px) scale(.5)}76%{opacity:1;transform:translateY(-1px) scale(1)}86%{opacity:.45;transform:translateY(-5px) scale(.85)}}
+
+/* typing at the monitor: both hands pat the keyboard */
+.char.work-typing .arm-l{animation:typeL .2s ease-in-out infinite}
+.char.work-typing .arm-r{animation:typeR .2s ease-in-out infinite}
+@keyframes typeL{0%,100%{transform:rotate(-34deg) translateY(0)}50%{transform:rotate(-47deg) translateY(-1px)}}
+@keyframes typeR{0%,100%{transform:rotate(38deg) translateY(0)}50%{transform:rotate(51deg) translateY(-1px)}}
+.char.work-typing .bob{animation:typeBob .42s ease-in-out infinite}
+@keyframes typeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.3%)}}
+
+/* research on a tablet */
+.char.work-research .arm-l{animation:readL .9s ease-in-out infinite}
+.char.work-research .arm-r{animation:readR .9s ease-in-out infinite}
+@keyframes readL{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(-24deg)}}
+@keyframes readR{0%,100%{transform:rotate(16deg)}50%{transform:rotate(24deg)}}
+.char.work-research .bob{animation:readBob 2.6s ease-in-out infinite}
+@keyframes readBob{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-1.4%) rotate(.8deg)}}
+
+/* meeting: nodding, gesture, leaning in */
+.char.work-meet .bob{animation:nod 2.4s ease-in-out infinite}
+@keyframes nod{0%,100%{transform:translateY(0) rotate(0)}26%{transform:translateY(-1.6%) rotate(-2.2deg)}54%{transform:translateY(1%) rotate(1.8deg)}76%{transform:translateY(-.6%) rotate(-.6deg)}}
+.char.work-meet .arm-r{animation:gestureR 3.4s ease-in-out infinite}
+@keyframes gestureR{0%,100%{transform:rotate(0)}38%{transform:rotate(-30deg)}58%{transform:rotate(-18deg)}}
+.char.work-meet .arm-l{animation:gestureL 4.1s ease-in-out infinite}
+@keyframes gestureL{0%,100%{transform:rotate(0)}46%{transform:rotate(22deg)}64%{transform:rotate(11deg)}}
+.char.work-meet.work-typing .arm-l,.char.work-meet.work-typing .arm-r{animation-duration:.26s}
+
+/* the chief chairs the meeting on his feet */
+.char.chief-stand .feet{opacity:1}
+.char.chief-stand .bob{animation:chair .5s ease-in-out infinite}
+@keyframes chair{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-1.2%) rotate(1deg)}}
+
+.stage.still .char .bob,.stage.still .char .arm-l,.stage.still .char .arm-r,
+.stage.still .char .spark,.stage.still .char .drop{animation:none}
+.stage.still .char .drop,.stage.still .char .spark{opacity:0}
 
 .map-hint{display:none;text-align:center;font-size:10.5px;font-weight:700;color:var(--ink-3);
   padding:7px 0 9px;background:var(--card);letter-spacing:.02em}
@@ -597,6 +652,10 @@ body.night .now-card:hover .enter{background:linear-gradient(150deg,#3a4c78,#334
       </div>
 
       <div class="office-bar">
+        <button class="work-btn" id="workModeBtn" aria-pressed="true" title="일 진행 중(회의실 집합) ↔ 자리 복귀(자료조사) 전환">
+          <span id="workModeLabel">🔥 일 진행 중 · 회의실 집합</span>
+          <span class="wn">전환</span>
+        </button>
         <div class="status-chips">
           <span class="s-chip"><i class="dot ok"></i><b>3</b>개 구역 가동</span>
           <span class="s-chip"><i class="dot on"></i><b id="onCount">9</b>명 ON</span>
@@ -605,24 +664,24 @@ body.night .now-card:hover .enter{background:linear-gradient(150deg,#3a4c78,#334
         <div class="zone-nav" id="zoneNav" aria-label="구역 바로가기">
           <button data-zone="meeting">🏛️ 대회의실</button>
           <button data-zone="center">💙 두들 지휘실</button>
-          <button data-zone="lounge">☕ 라운지</button>
+          <button data-zone="lounge">📚 자료조사실</button>
         </div>
       </div>
 
       <div class="map-wrap">
         <div class="map-scroll" id="mapScroll">
           <div class="stage" id="stage">
-            <img class="stage-img" id="stageImg" src="assets/office-bg.webp" alt="쿨톤 2D 애니메이션 아이소메트릭 오피스 — 왼쪽 대회의실, 가운데 두들 지휘실, 오른쪽 휴식 라운지" draggable="false">
+            <img class="stage-img" id="stageImg" src="assets/office-bg.webp" alt="쿨톤 2D 애니메이션 아이소메트릭 오피스 — 왼쪽 대회의실, 가운데 두들 지휘실, 오른쪽 자료조사실" draggable="false">
             <div class="stage-sky"></div>
 
             <div class="zone" data-zone="meeting" style="--x:2.4%;--y:33%;--w:29.6%;--h:54.5%" role="button" tabindex="0" aria-label="대회의실 열기">
-              <span class="zone-label">🏛️ 대회의실 <em data-count="meeting">2</em></span>
+              <span class="zone-label">🏛️ 대회의실 <em data-count="meeting">9</em></span>
             </div>
             <div class="zone" data-zone="center" style="--x:34.6%;--y:31.5%;--w:31.2%;--h:61%" role="button" tabindex="0" aria-label="두들 지휘실 열기">
               <span class="zone-label">💙 두들 지휘실 <em data-count="center">4</em></span>
             </div>
-            <div class="zone" data-zone="lounge" style="--x:67.6%;--y:32.5%;--w:29.6%;--h:58%" role="button" tabindex="0" aria-label="휴식 라운지 열기">
-              <span class="zone-label">☕ 휴식 &amp; 수다 라운지 <em data-count="lounge">3</em></span>
+            <div class="zone" data-zone="lounge" style="--x:67.6%;--y:32.5%;--w:29.6%;--h:58%" role="button" tabindex="0" aria-label="자료조사실 열기">
+              <span class="zone-label">📚 자료조사 &amp; 서고 <em data-count="lounge">5</em></span>
             </div>
 
             <div class="chars" id="chars" aria-hidden="true"></div>
@@ -848,9 +907,9 @@ async function copyText(text){
 const TRIP = { start:'2026-12-15', end:'2026-12-18', label:'삿포로 여행' };
 
 const ZONE_META = {
-  meeting:{ name:'대회의실', icon:'🏛️', desc:'부서 요청을 모아 회의로 정리하는 방', tab:'meeting', tabLabel:'회의실' },
+  meeting:{ name:'대회의실', icon:'🏛️', desc:'지시가 내려오면 전원이 모여 자료를 취합하고 검수하는 방', tab:'meeting', tabLabel:'회의실' },
   center: { name:'두들 지휘실', icon:'💙', desc:'두들 비서실장이 일정·자료·지시를 지휘하는 방', tab:'dash', tabLabel:'대시보드' },
-  lounge: { name:'휴식 & 수다 라운지', icon:'☕', desc:'큰 창가에서 쉬어 가며 메모를 정리하는 방', tab:'memo', tabLabel:'메모장' }
+  lounge: { name:'자료조사 & 서고', icon:'📚', desc:'지시에 쓸 자료를 찾고 모아 두는 방 · 모두 조사 중', tab:'meeting', tabLabel:'자료 요청' }
 };
 
 const DEPTS = [
@@ -868,54 +927,76 @@ const DEPTS = [
     tpl:'후보 3곳 비교표 만들어줘.\n· 가격 · 이동 시간 · 평점 기준\n· 고르기 전에 확인할 조건도 적어줘' }
 ];
 
-/* characters: 8 mini pickles + chief doodle.  Each walker patrols a floor path
-   (ordered waypoints inside its room) with a small personal offset. */
-const PATH_CENTER = [[40.6,44],[40.6,56],[40.6,68],[40.8,80],[41.2,86],[46,88],[56,88],[60,84],[62.2,76],[62.6,64],[62.6,52],[62.2,42]];
-const PATH_MEET   = [[7.5,44],[7,54],[7.5,64],[9,70],[13,73],[19,73],[25,72],[28,69]];
-const PATH_LOUNGE = [[73,50],[73,62],[73,74],[74,84],[77,86],[80,89],[86,89],[90,87],[92,78],[92,70]];
+/* characters: 8 mini pickles + chief doodle.
+   Everyone has two fixed seats drawn in the art:
+     desk  = own chair / sofa / beanbag in 두들 지휘실 or 자료조사실  (상태 B · 자리 복귀)
+     meet  = seat around the 대회의실 table                        (상태 A · 회의실 집합)
+   [x%, y%] is the point the feet rest on, so a seat lines up with the chair.
+   The chief chairs the meeting on his feet at the head of the table. */
 const CHARS = [
   { id:'doodle', name:'두들', role:'비서실장', kind:'doodle', color:'#FFD447', zone:'center',
-    path:PATH_CENTER, off:[0.4,0], at:8 },
+    desk:[50.3,58.6], meet:[20.6,73.6], face:1, trip:[58.4,84.6], standAtMeeting:true,
+    mLines:['사장님 지시 처리 중!','자료 취합 완료!','오류 없는지 검수!','다들 확인해 봐요!'],
+    dLines:['사장님 필요할 거 있나 조사 중...','다음 일정 미리 스캔 중!','더 챙길 거 없나 탐색 중...','지휘실 총점검 중!'] },
   { id:'som', name:'솜', role:'일정·브리핑', kind:'pickle', color:'#A9C9F2', zone:'center',
-    path:PATH_CENTER, off:[-0.7,0.4], at:2 },
+    desk:[50.3,42.2], meet:[17.8,44.0], face:1, trip:[41.6,47.2],
+    mLines:['일정 자료 취합 완료!','오류 없는지 검수!','일정 충돌 없는지 확인!'],
+    dLines:['사장님 필요할 거 있나 조사 중...','다음 일정 미리 스캔 중!','일정표 압축 중!','날짜 다시 확인 중…'] },
   { id:'yuri', name:'유리', role:'리포트·자료', kind:'pickle', color:'#CBD5E1', zone:'center',
-    path:PATH_CENTER, off:[1.3,0.8], at:9 },
+    desk:[53.6,78.9], meet:[15.6,51.1], face:1, trip:[60.4,84.0],
+    mLines:['자료 취합 완료!','오류 없는지 검수!','표 다시 맞춰 보는 중!'],
+    dLines:['더 챙길 거 없나 탐색 중...','보고서 작성 중!','리포트 표 정리 중!','출처 확인 중!'] },
   { id:'popo', name:'포포', role:'회의 진행', kind:'pickle', color:'#B9C2F0', zone:'center',
-    path:PATH_CENTER, off:[-1.3,-0.9], at:5 },
-  { id:'lala', name:'라라', role:'여행·쇼핑', kind:'pickle', color:'#C3B4E8', zone:'meeting',
-    path:PATH_MEET, off:[0.5,-0.4], at:2 },
-  { id:'momo', name:'모모', role:'소통·메모', kind:'pickle', color:'#A9DED0', zone:'meeting',
-    path:PATH_MEET, off:[-0.9,0.6], at:6 },
-  { id:'mimi', name:'미미', role:'휴게 운영', kind:'pickle', color:'#F3BFD5', zone:'lounge',
-    path:PATH_LOUNGE, off:[0.6,0.4], at:3 },
-  { id:'coco', name:'코코', role:'라운지 바리스타', kind:'pickle', color:'#A8E0E8', zone:'lounge',
-    path:PATH_LOUNGE, off:[-0.8,-0.6], at:6 },
-  { id:'ruru', name:'루루', role:'리서치', kind:'pickle', color:'#D8B8E0', zone:'lounge',
-    path:PATH_LOUNGE, off:[1.3,-0.9], at:8 }
+    desk:[46.6,78.9], meet:[13.3,60.5], face:1, trip:[42.0,88.0],
+    mLines:['사장님 지시 처리 중!','회의 안건 취합 완료!','오류 없는지 검수!'],
+    dLines:['다음 일정 미리 스캔 중!','회의 안건 미리 뽑는 중!','아젠다 3개 정리!'] },
+  { id:'lala', name:'라라', role:'여행·쇼핑', kind:'pickle', color:'#C3B4E8', zone:'lounge', prop:'tablet',
+    desk:[88.6,51.5], meet:[10.7,70.9], face:1, trip:[86.4,70.5],
+    mLines:['삿포로 동선 검수!','자료 취합 완료!','예산 다시 계산!'],
+    dLines:['사장님 필요할 거 있나 조사 중...','쇼핑템 검색 중!','동선 겹침 확인!','예산 계산 완료!'] },
+  { id:'momo', name:'모모', role:'소통·메모', kind:'pickle', color:'#A9DED0', zone:'lounge', prop:'tablet',
+    desk:[91.8,59.0], meet:[27.5,43.0], face:-1, trip:[88.2,73.0],
+    mLines:['의견 정리 완료!','오류 없는지 검수!','회의 메모 취합!'],
+    dLines:['더 챙길 거 없나 탐색 중...','회의 메모 정리 중!','다음 일정 미리 스캔 중!'] },
+  { id:'mimi', name:'미미', role:'자료 수집', kind:'pickle', color:'#F3BFD5', zone:'lounge', prop:'tablet',
+    desk:[75.3,71.0], meet:[26.8,51.0], face:1, trip:[79.6,79.0],
+    mLines:['자료 취합 완료!','사장님 지시 처리 중!','빠진 자료 없는지 검수!'],
+    dLines:['요즘 인기템 조사 중','더 챙길 거 없나 탐색 중...','리뷰 읽는 중!'] },
+  { id:'ruru', name:'루루', role:'리서치', kind:'pickle', color:'#D8B8E0', zone:'lounge', prop:'tablet',
+    desk:[82.2,45.0], meet:[26.0,59.2], face:-1, trip:[78.4,57.0],
+    mLines:['자료 취합 완료!','오류 없는지 검수!','비교표 검수 중!'],
+    dLines:['사장님 필요할 거 있나 조사 중...','리뷰 20개 읽는 중!','비교표 만드는 중'] },
+  { id:'coco', name:'코코', role:'자료 정리', kind:'pickle', color:'#A8E0E8', zone:'lounge', prop:'mug',
+    desk:[87.0,76.5], meet:[25.3,67.9], face:1, trip:[83.8,64.0],
+    mLines:['자료 취합 완료!','사장님 지시 처리 중!','빠진 거 없는지 확인!'],
+    dLines:['더 챙길 거 없나 탐색 중...','자료 정리 중!','다음 일정 미리 스캔 중!'] }
 ];
 
 const LINES = {
   general:[
     '일정 정리 끝냈어요','자료 조사 중…','보고서 초안 다듬는 중',
     '체크리스트 5개 확인!','다음 안건은 뭐로 할까요?','메모 정리했어요',
-    '새 요청 들어오면 바로 갈게요','5분만 더 다듬을게요','창밖 하늘이 예뻐요',
-    '오늘 브리핑 준비 완료','이 부분 확인 한 번만 부탁해요','커피 한 잔 하고 올게요'
+    '새 요청 들어오면 바로 갈게요','5분만 더 다듬을게요',
+    '오늘 브리핑 준비 완료','이 부분 확인 한 번만 부탁해요'
   ],
   doodle:[
     '사장님, 시킬 일 있어요?','지휘실 준비 완료입니다','오늘 할 일 3건 대기 중이에요',
     '보고는 제가 모아 둘게요','필요하면 언제든 불러 주세요'
   ],
-  lounge:[
-    '잠깐 쉬는 중 ☕','여기 앉아도 돼요','창가 자리 좋아요',
-    '간식 남았어요 🍪','수다 한 판 어때요','다음엔 같이 가요'
+  meetWork:[
+    '사장님 지시 처리 중!','자료 취합 완료!','오류 없는지 검수!',
+    '빠진 자료 확인 중!','취합본 다시 보는 중!'
   ],
-  meeting:[
-    '안건 정리해 뒀어요','회의 3시에 잡아둘게요','이건 회의로 정리하면 좋겠어요',
-    '의견 하나만 보태 볼게요','자료 공유해 둘게요','결론부터 쓰는 게 좋겠어요'
+  deskWork:[
+    '사장님 필요할 거 있나 조사 중...','다음 일정 미리 스캔 중!','더 챙길 거 없나 탐색 중...',
+    '미리 자료 찾아 두는 중!','혹시 모를 일 점검 중!'
   ],
   react:[
     '네, 부르셨나요? 👋','여기 있어요!','필요한 거 말해 주세요',
-    '살짝 쉬고 있었어요 😌','일하는 중이에요~','무엇을 도와드릴까요?'
+    '일하는 중이에요~','무엇을 도와드릴까요?','바로 확인할게요!'
+  ],
+  move:[
+    '잠깐 다녀올게요','금방 돌아와요','옆자리 확인하고 올게요','자료 전달하고 와요'
   ]
 };
 
@@ -977,16 +1058,37 @@ function shade(hex, amt){ // amt -1..1
   const f = v => Math.max(0, Math.min(255, Math.round(amt < 0 ? v*(1+amt) : v + (255-v)*amt)));
   return '#' + ((1<<24) + (f(r)<<16) + (f(g)<<8) + f(b)).toString(16).slice(1);
 }
-function pickleSVG(c){
+function propSVG(prop){
+  if(prop === 'tablet') return `
+      <g class="prop">
+        <rect x="21" y="57" width="30" height="20" rx="3.6" fill="#f7faff" stroke="#9db2dd" stroke-width="1.9"/>
+        <rect x="24" y="60" width="24" height="14" rx="2.2" fill="#c3d8ff"/>
+        <g fill="#eef4ff" opacity=".95">
+          <rect x="27" y="62.4" width="9" height="1.7" rx=".85"/>
+          <rect x="27" y="66" width="15" height="1.7" rx=".85"/>
+          <rect x="27" y="69.6" width="11" height="1.7" rx=".85"/>
+        </g>
+      </g>`;
+  if(prop === 'mug') return `
+      <g class="prop">
+        <path d="M45 59h11v9.4a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3z" fill="#fff" stroke="#c2d1ea" stroke-width="1.7"/>
+        <path d="M56.2 61.6h2.2a2.6 2.6 0 0 1 0 5.2h-2.2" fill="none" stroke="#c2d1ea" stroke-width="1.7"/>
+        <path d="M49 56.4c-1.4-1.8 1.4-2.6 0-4.4M53.4 56.4c-1.4-1.8 1.4-2.6 0-4.4" fill="none" stroke="#d3dff2" stroke-width="1.5" stroke-linecap="round"/>
+      </g>`;
+  return '';
+}
+function pickleSVG(c, prop){
   const dark = shade(c, -0.26), lite = shade(c, 0.42);
   return `
   <svg class="body-svg" viewBox="0 0 72 96" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="36" cy="88" rx="17" ry="4.5" fill="#3d5280" opacity=".16"/>
+    <ellipse class="shadow" cx="36" cy="88" rx="17" ry="4.5" fill="#3d5280" opacity=".16"/>
     <g class="bob">
-      <ellipse cx="27.5" cy="83" rx="6" ry="3.4" fill="${dark}"/>
-      <ellipse cx="44" cy="83" rx="6" ry="3.4" fill="${dark}"/>
-      <path class="arm-l" d="M14 48c-6 2-8 6-8.5 10" fill="none" stroke="${dark}" stroke-width="5.4" stroke-linecap="round"/>
-      <path class="arm-r" d="M58 46c6 2 7.5 6 8 10" fill="none" stroke="${dark}" stroke-width="5.4" stroke-linecap="round"/>
+      <g class="feet">
+        <ellipse cx="27.5" cy="83" rx="6" ry="3.4" fill="${dark}"/>
+        <ellipse cx="44" cy="83" rx="6" ry="3.4" fill="${dark}"/>
+      </g>
+      <path class="arm-l" style="transform-origin:14px 48px" d="M14 48c-6 2-8 6-8.5 10" fill="none" stroke="${dark}" stroke-width="5.4" stroke-linecap="round"/>
+      <path class="arm-r" style="transform-origin:58px 46px" d="M58 46c6 2 7.5 6 8 10" fill="none" stroke="${dark}" stroke-width="5.4" stroke-linecap="round"/>
       <path d="M36 7C22.5 7 13.5 20 13.5 40.5 13.5 62 23.5 81 36 81s22.5-19 22.5-40.5C58.5 20 49.5 7 36 7Z" fill="${c}"/>
       <path d="M46 9.5c7.6 6.6 12.5 18.5 12.5 31 0 21.5-10 40.5-22.5 40.5 9.5-6 14-20.5 14-40.5 0-13-1.6-24-4-31Z" fill="${dark}" opacity=".5"/>
       <ellipse cx="26" cy="30" rx="6.2" ry="10" fill="${lite}" opacity=".75" transform="rotate(-14 26 30)"/>
@@ -995,18 +1097,21 @@ function pickleSVG(c){
       <g class="eye"><ellipse cx="29.5" cy="45.5" rx="3.5" ry="4.1" fill="#2b3450"/><ellipse cx="30.6" cy="44.2" rx="1.3" ry="1.6" fill="#fff"/></g>
       <g class="eye"><ellipse cx="42.5" cy="45.5" rx="3.5" ry="4.1" fill="#2b3450"/><ellipse cx="43.6" cy="44.2" rx="1.3" ry="1.6" fill="#fff"/></g>
       <path d="M32.5 54.5c1.8 2.6 5.4 2.6 7.2 0" fill="none" stroke="#2b3450" stroke-width="2.1" stroke-linecap="round"/>
+      ${propSVG(prop)}
     </g>
   </svg>`;
 }
-function doodleSVG(){
+function doodleSVG(prop){
   return `
   <svg class="body-svg" viewBox="0 0 96 108" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="52" cy="101" rx="22" ry="5" fill="#3d5280" opacity=".18"/>
+    <ellipse class="shadow" cx="52" cy="101" rx="22" ry="5" fill="#3d5280" opacity=".18"/>
     <g class="bob">
-      <ellipse cx="40" cy="96" rx="7" ry="3.8" fill="#E9B92A"/>
-      <ellipse cx="63" cy="96" rx="7" ry="3.8" fill="#E9B92A"/>
-      <path class="arm-l" d="M27 62c-7 2-9.5 7-10 12" fill="none" stroke="#E9B92A" stroke-width="6" stroke-linecap="round"/>
-      <path class="arm-r" d="M79 58c7 2 9 6.6 9.5 11" fill="none" stroke="#E9B92A" stroke-width="6" stroke-linecap="round"/>
+      <g class="feet">
+        <ellipse cx="40" cy="96" rx="7" ry="3.8" fill="#E9B92A"/>
+        <ellipse cx="63" cy="96" rx="7" ry="3.8" fill="#E9B92A"/>
+      </g>
+      <path class="arm-l" style="transform-origin:27px 62px" d="M27 62c-7 2-9.5 7-10 12" fill="none" stroke="#E9B92A" stroke-width="6" stroke-linecap="round"/>
+      <path class="arm-r" style="transform-origin:79px 58px" d="M79 58c7 2 9 6.6 9.5 11" fill="none" stroke="#E9B92A" stroke-width="6" stroke-linecap="round"/>
       <path d="M78 17H47C33.7 17 25 25.8 25 39v38c0 13.2 8.7 22 22 22h31V78H48.5c-5 0-7.5-3-7.5-7.5V41c0-4.5 2.5-7.5 7.5-7.5H78Z" fill="#FFD447"/>
       <path d="M78 17H47c-13.3 0-22 8.8-22 22v6c0-13.2 8.7-22 22-22h31Z" fill="#FFE894"/>
       <path d="M70 76.5h8V99h-8Z" fill="#F2C231" opacity=".55"/>
@@ -1019,47 +1124,64 @@ function doodleSVG(){
       <path d="M35 60.5c1.9 2.8 5.6 2.8 7.5 0" fill="none" stroke="#2b3450" stroke-width="2.2" stroke-linecap="round"/>
       <path d="M52 84.5l6.5 4.5-6.5 4.5-6.5-4.5Z" fill="#5a7ed6"/>
       <circle cx="52" cy="89" r="1.6" fill="#eaf0ff"/>
+      ${propSVG(prop)}
     </g>
   </svg>`;
 }
 
 /* ============================================================
-   5. characters — motion engine
+   5. characters — seats, work motion, meeting ↔ desk
    ============================================================ */
 const stage = $('#stage');
 const layer = $('#chars');
 let motionOn = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nodes = [];
-
 const stageSize = () => ({ w: stage.clientWidth || 1, h: stage.clientHeight || 1 });
 
+/* doorways drawn in the art, used when the crew moves between rooms */
+const DOOR_MC = [34.4, 69];    // 대회의실 ↔ 두들 지휘실
+const DOOR_CL = [66.2, 70];    // 두들 지휘실 ↔ 자료조사실
+const WALK_Y  = 85.5;          // front aisle of every room
+const ROOM_ORDER = ['meeting','center','lounge'];
+const WORK_CLASS = ['work-typing','work-research','work-meet'];
+
+let workMode = 'desk';         // 'meeting' | 'desk'
+let manualMode = null;
+
+/* ---------- build ---------- */
 function buildChars(){
-  CHARS.forEach((c) => {
+  CHARS.forEach((c, i) => {
     const el = document.createElement('div');
     el.className = 'char' + (c.kind === 'doodle' ? ' is-chief' : '') + ' blink';
     el.dataset.id = c.id;
     el.style.setProperty('--c', c.color);
     el.innerHTML =
       '<div class="bubble"></div>' +
-      '<div class="rig">' + (c.kind === 'doodle' ? doodleSVG() : pickleSVG(c.color)) + '</div>' +
+      '<div class="rig">' + (c.kind === 'doodle' ? doodleSVG(c.prop) : pickleSVG(c.color, c.prop)) + '</div>' +
+      '<span class="drop">💧</span>' +
+      '<span class="spark">✦</span>' +
       '<span class="tag">' + c.name + '</span>';
     layer.appendChild(el);
 
-    const path = c.path.map(p => [p[0] + c.off[0], p[1] + c.off[1]]);
-    const idx = Math.min(c.at || 0, path.length - 1);
     const node = {
-      cfg: c, el, path,
-      idx, dir: idx > path.length / 2 ? -1 : 1,
-      x: path[idx][0], y: path[idx][1],
-      tx: path[idx][0], ty: path[idx][1],
-      face: 1,
-      speed: 0.028 + Math.random() * 0.012,   // fraction of stage width / sec
-      pauseUntil: performance.now() + 600 + Math.random() * 3000,
-      bubbleAt: performance.now() + 2600 + Math.random() * 9000,
-      walking: false, line: ''
+      cfg: c, el, i,
+      desk: c.desk.slice(), meet: c.meet.slice(),
+      room: c.zone,
+      x: c.desk[0], y: c.desk[1],
+      tx: c.desk[0], ty: c.desk[1],
+      face: c.face || 1,
+      speed: 0.064 + Math.random() * 0.022,
+      state: 'sit',              // sit | wait | walk
+      walking: false,
+      queue: [], mode: 'desk',
+      departAt: 0,
+      line: '',
+      bubbleAt: performance.now() + 1200 + Math.random() * 5000,
+      roamAt: performance.now() + 45000 + Math.random() * 50000
     };
     nodes.push(node);
     el.addEventListener('click', e => { e.stopPropagation(); reactTo(node); });
+    sitAt(node, 'desk');
     place(node);
   });
 }
@@ -1076,19 +1198,80 @@ function place(n){
   n.el.style.zIndex = String(10 + Math.round(n.y));
 }
 
-function pickTarget(n){
-  // one step along the room's floor path; bounce at the ends
-  let idx = n.idx + n.dir;
-  if(idx < 0 || idx >= n.path.length){
-    n.dir *= -1;
-    idx = n.idx + n.dir;
-  }
-  n.idx = Math.max(0, Math.min(n.path.length - 1, idx));
-  const p = n.path[n.idx];
-  n.tx = p[0] + (Math.random() - 0.5) * 0.5;
-  n.ty = p[1] + (Math.random() - 0.5) * 0.5;
+function setWalking(n, on){
+  if(on === n.walking) return;
+  n.walking = on;
+  n.el.classList.toggle('walk', on);
 }
 
+function workClassFor(n, mode){
+  if(mode === 'meeting') return 'work-meet';
+  return n.cfg.zone === 'center' ? 'work-typing' : 'work-research';
+}
+
+/* put a character on one of its two seats */
+function sitAt(n, mode){
+  n.mode = mode;
+  n.state = 'sit';
+  n.queue = [];
+  setWalking(n, false);
+  const p = (mode === 'meeting') ? n.meet : n.desk;
+  n.x = p[0]; n.y = p[1]; n.tx = p[0]; n.ty = p[1];
+  n.room = (mode === 'meeting') ? 'meeting' : n.cfg.zone;
+  const standing = (mode === 'meeting' && n.cfg.standAtMeeting);
+  n.el.classList.toggle('sit', !standing);
+  n.el.classList.toggle('chief-stand', !!standing);
+  n.el.classList.add('working');
+  WORK_CLASS.forEach(k => n.el.classList.remove(k));
+  n.el.classList.add(workClassFor(n, mode));
+  n.roamAt = performance.now() + 45000 + Math.random() * 45000;
+  place(n);
+}
+
+/* waypoints from where the character is now to its target seat */
+function routeFor(n, mode){
+  const target = (mode === 'meeting') ? n.meet : n.desk;
+  const targetRoom = (mode === 'meeting') ? 'meeting' : n.cfg.zone;
+  const from = n.room;
+  if(from === targetRoom) return [target.slice()];
+  const pts = [[n.x, WALK_Y]];
+  let i = ROOM_ORDER.indexOf(from), j = ROOM_ORDER.indexOf(targetRoom);
+  const dir = i < j ? 1 : -1;
+  while(i !== j){
+    const nxt = ROOM_ORDER[i + dir];
+    const door = (ROOM_ORDER[i] === 'meeting' || nxt === 'meeting') ? DOOR_MC : DOOR_CL;
+    pts.push(door.slice());
+    i += dir;
+  }
+  pts.push(target.slice());
+  return pts;
+}
+
+function sendTo(n, mode, delay){
+  n.queue = routeFor(n, mode);
+  n.mode = mode;
+  n.state = 'wait';
+  n.departAt = performance.now() + (delay || 0);
+  n.el.classList.remove('working');
+  WORK_CLASS.forEach(k => n.el.classList.remove(k));
+}
+
+function nextPoint(n){
+  const p = n.queue.shift();
+  if(!p) return false;
+  n.tx = p[0]; n.ty = p[1];
+  return true;
+}
+
+function arrive(n){
+  setWalking(n, false);
+  n.x = n.tx; n.y = n.ty;
+  if(n.queue.length){ nextPoint(n); setWalking(n, true); return; }
+  sitAt(n, n.mode);
+  say(n, freeLine(workLines(n)), 2600);
+}
+
+/* ---------- speech ---------- */
 const usedLines = new Set();
 function say(n, text, ms){
   const b = n.el.querySelector('.bubble');
@@ -1109,6 +1292,15 @@ function freeLine(pool){
   const list = free.length ? free : pool;
   return list[Math.floor(Math.random() * list.length)];
 }
+function workLines(n){
+  const own = (n.mode === 'meeting') ? n.cfg.mLines : n.cfg.dLines;
+  if(own && own.length) return own;
+  return (n.mode === 'meeting') ? LINES.meetWork : LINES.deskWork;
+}
+function linePool(n){
+  const w = workLines(n);
+  return Math.random() < 0.82 ? w : w.concat(LINES.general);
+}
 function reactTo(n){
   const pool = LINES.react.concat(n.cfg.kind === 'doodle' ? LINES.doodle : []);
   say(n, freeLine(pool), 2600);
@@ -1116,58 +1308,116 @@ function reactTo(n){
   setTimeout(() => n.el.classList.remove('hop'), 520);
 }
 
+/* ---------- loop ---------- */
 let last = performance.now();
 let running = false;
+
+function updateNode(n, now, dt, w, h){
+  if(now > n.bubbleAt && !n.el.classList.contains('say')){
+    say(n, freeLine(linePool(n)));
+    n.bubbleAt = now + 7000 + Math.random() * 9000;
+  }
+
+  /* once in a while one person takes a few steps and comes right back
+     (only while everyone is at their own desk — never during a meeting) */
+  if(workMode === 'desk' && n.state === 'sit' && now > n.roamAt){
+    if(!nodes.some(o => o.state !== 'sit')){
+      n.queue = [n.cfg.trip.slice(), n.desk.slice()];
+      n.state = 'wait';
+      n.departAt = now + 200;
+      n.el.classList.remove('working');
+      WORK_CLASS.forEach(k => n.el.classList.remove(k));
+      say(n, freeLine(LINES.move), 2200);
+    }
+    n.roamAt = now + 55000 + Math.random() * 45000;
+  }
+
+  if(n.state === 'wait'){
+    if(now < n.departAt) return;
+    n.el.classList.remove('sit');
+    n.el.classList.remove('chief-stand');
+    setWalking(n, true);
+    n.state = 'walk';
+    if(!nextPoint(n)){ sitAt(n, n.mode); return; }
+  }
+  if(n.state !== 'walk') return;
+
+  const dxPx = (n.tx - n.x) / 100 * w;
+  const dyPx = (n.ty - n.y) / 100 * h;
+  const dist = Math.hypot(dxPx, dyPx);
+  const step = n.speed * w * dt;
+
+  if(dist <= Math.max(2, step)){
+    n.x = n.tx; n.y = n.ty;
+    place(n);
+    if(n.queue.length){ nextPoint(n); setWalking(n, true); }
+    else arrive(n);
+    return;
+  }
+  n.x += (dxPx / dist) * step / w * 100;
+  n.y += (dyPx / dist) * step / h * 100;
+  if(Math.abs(dxPx) > 1.2) n.face = dxPx < 0 ? -1 : 1;
+  setWalking(n, true);
+  place(n);
+}
+
 function loop(now){
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   const { w, h } = stageSize();
-
-  nodes.forEach(n => {
-    // speech
-    if(now > n.bubbleAt && !n.el.classList.contains('say')){
-      const pool = n.cfg.kind === 'doodle' ? LINES.doodle.concat(LINES.general) :
-                   (n.cfg.zone === 'lounge' ? LINES.lounge.concat(LINES.general) :
-                   (n.cfg.zone === 'meeting' ? LINES.meeting.concat(LINES.general) : LINES.general));
-      say(n, freeLine(pool));
-      n.bubbleAt = now + 9000 + Math.random() * 12000;
-    }
-
-    if(now < n.pauseUntil){ setWalking(n, false); return; }
-
-    const dxPx = (n.tx - n.x) / 100 * w;
-    const dyPx = (n.ty - n.y) / 100 * h;
-    const dist = Math.hypot(dxPx, dyPx);
-    const step = n.speed * w * dt;
-
-    if(dist <= Math.max(2, step)){
-      n.x = n.tx; n.y = n.ty;
-      setWalking(n, false);
-      n.pauseUntil = now + 1400 + Math.random() * 3800;
-      if(Math.random() < 0.22) n.dir *= -1;
-      pickTarget(n);
-      place(n);
-      return;
-    }
-    n.x += (dxPx / dist) * step / w * 100;
-    n.y += (dyPx / dist) * step / h * 100;
-    if(Math.abs(dxPx) > 1.5) n.face = dxPx < 0 ? -1 : 1;
-    setWalking(n, true);
-    place(n);
-  });
+  nodes.forEach(n => updateNode(n, now, dt, w, h));
   if(motionOn) requestAnimationFrame(loop);
   else running = false;
-}
-function setWalking(n, on){
-  if(on === n.walking) return;
-  n.walking = on;
-  n.el.classList.toggle('walk', on);
 }
 function startLoop(){
   if(running || !motionOn) return;
   running = true;
   last = performance.now();
   requestAnimationFrame(loop);
+}
+
+/* ---------- work mode: meeting ⇄ desk ---------- */
+function updateModeUI(){
+  const m = workMode === 'meeting';
+  const btn = $('#workModeBtn');
+  if(btn){
+    btn.classList.toggle('is-desk', !m);
+    btn.setAttribute('aria-pressed', String(m));
+    const lb = $('#workModeLabel');
+    if(lb) lb.textContent = m ? '🔥 일 진행 중 · 회의실 집합' : '💻 완료 · 자리 복귀 · 자료조사';
+  }
+  const sl = $('#statusLine');
+  if(sl) sl.textContent = m
+    ? '가동 중 · 대회의실에 모여 지시 처리 중'
+    : '가동 중 · 각자 자리에서 자료조사 중';
+}
+function updateZoneCounts(){
+  const cnt = { meeting:0, center:0, lounge:0 };
+  if(workMode === 'meeting') cnt.meeting = CHARS.length;
+  else CHARS.forEach(c => { cnt[c.zone] += 1; });
+  $$('[data-count]').forEach(el => {
+    const z = el.dataset.count;
+    if(cnt[z] !== undefined) el.textContent = String(cnt[z]);
+  });
+  const on = $('#onCount');
+  if(on) on.textContent = String(CHARS.length);
+}
+
+function setWorkMode(mode, opts){
+  opts = opts || {};
+  if(mode !== 'meeting' && mode !== 'desk') return;
+  const same = (mode === workMode);
+  workMode = mode;
+  updateModeUI();
+  updateZoneCounts();
+  if(same && !opts.force) return;
+  nodes.forEach((n, i) => {
+    if(opts.instant || !motionOn){ sitAt(n, mode); return; }
+    sendTo(n, mode, i * 110);
+  });
+  if(opts.toast !== false && !opts.instant){
+    toast(mode === 'meeting' ? '전원 대회의실로 집합! 🏛️' : '전원 자리로 복귀 💻');
+  }
 }
 
 /* motion toggle */
@@ -1179,7 +1429,7 @@ function setMotion(on){
   stage.classList.toggle('still', !on);
   if(on){ startLoop(); }
   else{
-    nodes.forEach(n => { setWalking(n, false); n.el.classList.remove('say'); n.line = ''; });
+    nodes.forEach(n => { n.el.classList.remove('say'); n.line = ''; sitAt(n, workMode); });
     usedLines.clear();
   }
 }
@@ -1187,6 +1437,20 @@ motionBtn.addEventListener('click', () => {
   setMotion(!motionOn);
   toast(motionOn ? '움직임 켜짐 ✨' : '움직임 멈춤');
 });
+
+/* 시킨 일 진행 중 ⇄ 완료 · 자리 복귀 전환 */
+const wmBtn = $('#workModeBtn');
+if(wmBtn) wmBtn.addEventListener('click', () => {
+  manualMode = (workMode === 'meeting') ? 'desk' : 'meeting';
+  setWorkMode(manualMode);
+});
+
+/* a task was added / checked / removed → follow the dashboard automatically */
+function afterTaskChange(){
+  manualMode = null;
+  const pending = state.tasks.filter(t => !t.done).length;
+  setWorkMode(pending > 0 ? 'meeting' : 'desk', { toast:false });
+}
 
 /* ============================================================
    6. night mode
@@ -1295,7 +1559,7 @@ const SEED_TASKS = [
 const state = { tasks: STORE.get('tasks', null) || clone(SEED_TASKS) };
 
 function saveTasks(){ STORE.set('tasks', state.tasks); }
-function addTask(who, text){ state.tasks.unshift({ id:'t' + Date.now(), who, text, done:false }); saveTasks(); renderTasks(); }
+function addTask(who, text){ state.tasks.unshift({ id:'t' + Date.now(), who, text, done:false }); saveTasks(); renderTasks(); afterTaskChange(); }
 function renderTasks(){
   const list = $('#taskList');
   const total = state.tasks.length;
@@ -1349,7 +1613,7 @@ $('#taskList').addEventListener('click', e => {
   const t = state.tasks.find(x => x.id === id); if(!t) return;
   if(btn.dataset.act === 'toggle') t.done = !t.done;
   if(btn.dataset.act === 'del') state.tasks = state.tasks.filter(x => x.id !== id);
-  saveTasks(); renderTasks();
+  saveTasks(); renderTasks(); afterTaskChange();
 });
 $('#taskForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -1428,7 +1692,8 @@ $('#deptGrid').addEventListener('click', e => {
   if(!d) return;
   if(b.dataset.act === 'copy') copyText(d.tpl);
   if(b.dataset.act === 'give'){
-    openSheet(d.who === '라라' || d.who === '모모' ? 'meeting' : (d.who === '미미' || d.who === '코코' || d.who === '루루' ? 'lounge' : 'center'));
+    const own = CHARS.find(c => c.name === d.who);
+    openSheet(own ? own.zone : 'center');
     $('#sheetForm').hidden = false;
     $('#sheetWho').value = d.who;
     $('#sheetText').value = d.tpl;
@@ -1620,6 +1885,10 @@ function boot(){
   renderCal();
   setMotion(motionOn);
 
+  // 일이 남아 있으면 전원 회의실로, 없으면 각자 자리로
+  const pendingNow = state.tasks.filter(t => !t.done).length;
+  setWorkMode(pendingNow > 0 ? 'meeting' : 'desk', { force:true, toast:false });
+
   // mobile: center the map on the command room
   const sc = $('#mapScroll');
   const centerMap = () => {
@@ -1640,12 +1909,7 @@ function boot(){
   });
 
   // count badges
-  $$('[data-count]').forEach(el => {
-    const z = el.dataset.count;
-    if(ZONE_META[z]) el.textContent = String(zoneMembers(z).length);
-  });
-  $('#onCount').textContent = String(CHARS.length);
-  $('#statusLine').textContent = '가동 중 · 두들과 피클 ' + (CHARS.length - 1) + '명 대기';
+  updateZoneCounts();
 }
 boot();
 })();
