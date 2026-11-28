@@ -1484,18 +1484,20 @@ function zoneMembers(zone){ return CHARS.filter(c => c.zone === zone); }
 function memberStatus(c){
   const t = state.tasks.find(t => !t.done && t.who === c.name);
   if(t) return t.text.length > 12 ? t.text.slice(0, 12) + '…' : t.text;
-  return c.role + ' 대기';
+  return (workMode === 'meeting') ? '회의 중' : '자료 조사 중';
 }
 
 function openSheet(zone){
   sheetZone = zone;
   const meta = ZONE_META[zone];
+  /* 대회의실은 전원이 함께 쓰는 방이라 항상 전원을 보여 준다 */
+  const mem = (zone === 'meeting') ? CHARS : zoneMembers(zone);
   $('#sheetIcon').textContent = meta.icon;
-  $('#sheetTitle').innerHTML = meta.name + ' <em class="cnt">' + zoneMembers(zone).length + '</em>';
+  $('#sheetTitle').innerHTML = meta.name + ' <em class="cnt">' + mem.length + '</em>';
   $('#sheetDesc').textContent = meta.desc;
   const list = $('#sheetMembers');
   const fills = ['#dfe8fb','#efecfc','#e6f6f2','#f4ecfa','#eef1f7'];
-  list.innerHTML = zoneMembers(zone).map((c, i) => `
+  list.innerHTML = mem.map((c, i) => `
     <li class="member">
       <span class="ava" style="background:${fills[i % fills.length]}">${c.kind === 'doodle' ? 'ㄷ' : '🥒'}</span>
       <span><span class="nm">${c.name}</span> <span class="rl">${c.role}</span></span>
