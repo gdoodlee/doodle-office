@@ -278,8 +278,6 @@ body.night .char .bubble::after{background:rgba(26,29,33,.96);border-color:rgba(
 /* working motion */
 .char.working .rig img{animation:typeBob .62s ease-in-out infinite}
 @keyframes typeBob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-1.6%) rotate(.6deg)}}
-.char.working .rig{animation:typeTap .5s ease-in-out infinite}
-@keyframes typeTap{0%,100%{filter:none}50%{filter:brightness(1.03)}}
 .char.walk .rig img{animation:bob .5s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-7%) rotate(1.6deg)}}
 .char .drop,.char .spark,.char .glow{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s}
