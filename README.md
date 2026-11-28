@@ -23,7 +23,24 @@
 
 ```
 index.html   # 페이지 전체 (CSS·JS 포함, 외부 의존성 없음)
+deploy.sh    # main 브랜치를 gh-pages(배포용)로 밀어넣는 스크립트
 ```
+
+## 배포 방식 (중요)
+
+GitHub Pages는 이 저장소의 **`gh-pages` 브랜치**를 바라보고 있습니다.
+(`main` 브랜치를 고르면 Settings → Pages에서 소스를 바꾸면 되지만,
+지금은 `gh-pages`로 동작합니다.)
+
+그래서 파일을 고친 뒤에는 두 브랜치를 같이 올려 주세요.
+
+```bash
+git add -A && git commit -m "수정 내용"
+git push origin main
+git push origin main:gh-pages     # 또는 ./deploy.sh
+```
+
+푸시하고 30~60초 뒤 https://gdoodlee.github.io/doodle-office/ 에 반영됩니다.
 
 ## 개인정보
 
