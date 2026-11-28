@@ -1415,6 +1415,7 @@ function setWorkMode(mode, opts){
     if(opts.instant || !motionOn){ sitAt(n, mode); return; }
     sendTo(n, mode, i * 110);
   });
+  renderNow();
   if(opts.toast !== false && !opts.instant){
     toast(mode === 'meeting' ? '전원 대회의실로 집합! 🏛️' : '전원 자리로 복귀 💻');
   }
@@ -1631,17 +1632,25 @@ $('#taskForm').addEventListener('submit', e => {
 function renderNow(){
   const ul = $('#nowList');
   if(!ul) return;
+  const inMeeting = (workMode === 'meeting');
   ul.innerHTML = ['meeting','center','lounge'].map(z => {
     const meta = ZONE_META[z];
     const mem = zoneMembers(z);
     const pending = state.tasks.find(t => !t.done && mem.some(m => m.name === t.who));
     let sub;
-    if(pending){
-      const owner = mem.find(m => m.name === pending.who);
+    if(z === 'meeting'){
+      sub = inMeeting
+        ? '<b>두들 + 피클 8명</b> · 지시 처리 회의 중'
+        : '<b>대기 중</b> · 지시가 내려오면 전원 집합';
+    }else if(inMeeting){
+      sub = '<b>대회의실로 집합</b> · 자리 비움';
+    }else if(pending){
+      const owner = mem.find(m => m.name === pending.who) || mem[0];
       sub = `<b>${owner.name}</b> · ${escapeHtml(pending.text)}`;
+    }else if(mem[0]){
+      sub = `<b>${mem[0].name}</b> · ${mem[0].role} 작업 중`;
     }else{
-      const c = mem[0];
-      sub = `<b>${c.name}</b> · ${c.role} 작업 중`;
+      sub = '자료 조사 중';
     }
     return `<li class="now-card" data-zone="${z}" role="button" tabindex="0" aria-label="${meta.name} 입장">
       <span class="ic">${meta.icon}</span>
@@ -1652,6 +1661,7 @@ function renderNow(){
       <span class="enter">입장 →</span>
     </li>`;
   }).join('');
+  updateZoneCounts();
   const stamp = $('#nowStamp');
   if(stamp) stamp.textContent = '· ' + fmtClock(new Date()) + ' 기준';
 }
@@ -1911,12 +1921,7 @@ function boot(){
   // count badges
   updateZoneCounts();
 }
-try{ boot(); }catch(e){
-  window.__bootErr = e;
-  const el = document.getElementById('statusLine');
-  if(el) el.textContent = 'ERR: ' + (e && e.message ? e.message : e);
-  console.error(e);
-}
+boot();
 })();
 </script>
 </body>
