@@ -358,7 +358,7 @@ body.night .char .bubble::after{background:rgba(30,40,62,.96);border-color:rgba(
   background:linear-gradient(150deg,#fff,var(--blue-soft));border:1px solid var(--line);
 }
 .now-card[data-zone="meeting"] .ic{background:linear-gradient(150deg,#fff,var(--lav-soft))}
-.now-card[data-zone="lounge"] .ic{background:linear-gradient(150deg,#fff,var(--mint-soft))}
+.now-card[data-zone="office"] .ic{background:linear-gradient(150deg,#fff,var(--blue-soft))}
 .now-title{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;letter-spacing:-.03em}
 .now-title em{
   font-style:normal;min-width:17px;height:17px;padding:0 5px;border-radius:9px;display:grid;place-items:center;
@@ -531,12 +531,35 @@ body.night .now-card:hover .enter{background:linear-gradient(150deg,#3a4c78,#334
   display:grid;place-items:center;font-size:13px;color:var(--ink-2)}
 .sheet-x:hover{background:rgba(226,121,156,.14);color:var(--rose)}
 .members{display:grid;gap:7px;margin-bottom:14px}
-.member{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 11px;border-radius:13px;
+.member{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:9px 11px;border-radius:13px;
   background:var(--card-2);border:1px solid var(--line-2)}
 .member .ava{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:1px solid rgba(120,150,200,.24)}
 .member .nm{font-size:12.5px;font-weight:800;letter-spacing:-.03em}
 .member .rl{font-size:10.5px;color:var(--ink-3);font-weight:700}
 .member .st{font-size:10.5px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:3px 8px;border-radius:9px;white-space:nowrap}
+.member .ren{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:12px;
+  background:var(--card-solid);border:1px solid var(--line);color:var(--ink-3);flex:0 0 auto}
+.member .ren:hover{background:var(--blue-soft);color:var(--blue);border-color:rgba(90,126,214,.35)}
+.nm-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.ren-inp{width:96px;padding:5px 8px;border-radius:9px;border:1.5px solid var(--blue-2);background:var(--card-solid);
+  font-size:12px;font-weight:800;letter-spacing:-.02em}
+.ren-inp:focus{outline:none;box-shadow:0 0 0 3px rgba(127,156,235,.18)}
+.ren-ok,.ren-back{padding:4px 8px;border-radius:8px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.ren-ok{background:var(--blue);color:#fff}
+.ren-back{background:var(--card-2);border:1px solid var(--line);color:var(--ink-2)}
+/* 이름 변경 팝오버 */
+.name-pop{position:absolute;z-index:300;display:flex;align-items:center;gap:5px;padding:6px 7px;border-radius:13px;
+  background:rgba(255,255,255,.98);border:1px solid rgba(120,150,200,.34);box-shadow:0 16px 30px -16px rgba(40,60,110,.8);
+  transform:translate(-50%,-130%);font-size:0}
+body.night .name-pop{background:rgba(30,40,62,.98);border-color:rgba(150,180,240,.3)}
+.name-pop input{width:84px;padding:5px 8px;border-radius:9px;border:1.5px solid var(--blue-2);background:var(--card-solid);
+  font-size:11.5px;font-weight:800;letter-spacing:-.02em;font-family:inherit}
+.name-pop input:focus{outline:none;box-shadow:0 0 0 3px rgba(127,156,235,.18)}
+.name-pop button{padding:4px 8px;border-radius:8px;font-size:10.5px;font-weight:800;white-space:nowrap;line-height:1.4}
+.np-save{background:var(--blue);color:#fff}
+.np-back{background:var(--card-2);border:1px solid var(--line);color:var(--ink-2)}
+.np-x{background:transparent;color:var(--ink-3);padding:2px 5px !important}
+.sheet-tip{font-size:10.5px;font-weight:700;color:var(--ink-3);margin:-4px 0 8px}
 .sheet-actions{display:flex;gap:8px;flex-wrap:wrap}
 .sheet-form{display:grid;gap:8px;margin-top:10px;padding-top:12px;border-top:1px dashed var(--line)}
 .sheet-form .row{display:flex;gap:8px}
@@ -579,7 +602,7 @@ body.night .now-card:hover .enter{background:linear-gradient(150deg,#3a4c78,#334
   .zone-nav{display:flex;width:100%}
   .map-scroll{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .map-scroll::-webkit-scrollbar{display:none}
-  .stage{width:190%;aspect-ratio:1774/887}
+  .stage{width:165%;aspect-ratio:1774/887}
   .map-hint{display:block}
   .map-wrap{border-radius:22px}
   .zone-label{font-size:10px;padding:4px 8px 4px 7px;left:5px;top:-13px}
@@ -652,44 +675,47 @@ body.night .now-card:hover .enter{background:linear-gradient(150deg,#3a4c78,#334
       </div>
 
       <div class="office-bar">
-        <button class="work-btn" id="workModeBtn" aria-pressed="true" title="일 진행 중(회의실 집합) ↔ 자리 복귀(자료조사) 전환">
+        <button class="work-btn" id="workModeBtn" aria-pressed="true" title="일 진행 중(대회의실 집합) ↔ 자리 복귀(자료조사) 전환">
           <span id="workModeLabel">🔥 일 진행 중 · 회의실 집합</span>
           <span class="wn">전환</span>
         </button>
         <div class="status-chips">
-          <span class="s-chip"><i class="dot ok"></i><b>3</b>개 구역 가동</span>
+          <span class="s-chip"><i class="dot ok"></i><b>2</b>개 구역 가동</span>
           <span class="s-chip"><i class="dot on"></i><b id="onCount">9</b>명 ON</span>
           <span class="s-chip">🕒 <b id="mapClock">오후 9:24</b></span>
         </div>
         <div class="zone-nav" id="zoneNav" aria-label="구역 바로가기">
           <button data-zone="meeting">🏛️ 대회의실</button>
-          <button data-zone="center">💙 두들 지휘실</button>
-          <button data-zone="lounge">📚 자료조사실</button>
+          <button data-zone="office">💙 두들 사무실</button>
         </div>
       </div>
 
       <div class="map-wrap">
         <div class="map-scroll" id="mapScroll">
           <div class="stage" id="stage">
-            <img class="stage-img" id="stageImg" src="assets/office-bg.webp" alt="쿨톤 2D 애니메이션 아이소메트릭 오피스 — 왼쪽 대회의실, 가운데 두들 지휘실, 오른쪽 자료조사실" draggable="false">
+            <img class="stage-img" id="stageImg" src="assets/office-bg.webp" alt="쿨톤 2D 애니메이션 아이소메트릭 오피스 — 왼쪽 대회의실, 오른쪽 두들 사무실 두 칸" draggable="false">
             <div class="stage-sky"></div>
 
-            <div class="zone" data-zone="meeting" style="--x:2.4%;--y:33%;--w:29.6%;--h:54.5%" role="button" tabindex="0" aria-label="대회의실 열기">
+            <div class="zone" data-zone="meeting" style="--x:2%;--y:26%;--w:32%;--h:68%" role="button" tabindex="0" aria-label="대회의실 열기">
               <span class="zone-label">🏛️ 대회의실 <em data-count="meeting">9</em></span>
             </div>
-            <div class="zone" data-zone="center" style="--x:34.6%;--y:31.5%;--w:31.2%;--h:61%" role="button" tabindex="0" aria-label="두들 지휘실 열기">
-              <span class="zone-label">💙 두들 지휘실 <em data-count="center">4</em></span>
-            </div>
-            <div class="zone" data-zone="lounge" style="--x:67.6%;--y:32.5%;--w:29.6%;--h:58%" role="button" tabindex="0" aria-label="자료조사실 열기">
-              <span class="zone-label">📚 자료조사 &amp; 서고 <em data-count="lounge">5</em></span>
+            <div class="zone" data-zone="office" style="--x:44%;--y:10%;--w:54%;--h:86%" role="button" tabindex="0" aria-label="두들 사무실 열기">
+              <span class="zone-label">💙 두들 사무실 <em data-count="office">0</em></span>
             </div>
 
             <div class="chars" id="chars" aria-hidden="true"></div>
+
+            <div class="name-pop" id="namePop" hidden>
+              <input id="namePopInput" maxlength="8" placeholder="새 이름" aria-label="새 이름">
+              <button class="np-save" id="namePopSave" type="button">저장</button>
+              <button class="np-back" id="namePopBack" type="button" title="기본 이름으로">↺</button>
+              <button class="np-x" id="namePopX" type="button" aria-label="닫기">✕</button>
+            </div>
           </div>
         </div>
-        <p class="map-hint">← 옆으로 밀어서 세 구역을 둘러보세요 →</p>
+        <p class="map-hint">← 옆으로 밀어서 두 구역을 둘러보세요 →</p>
       </div>
-      <p class="map-note">구역을 열면 지시·메모·회의가 이어집니다. 캐릭터를 눌러도 대답해요.</p>
+      <p class="map-note">구역을 열면 지시·메모·회의가 이어집니다. 캐릭터를 누르면 대답하고, 그 자리에서 이름도 바꿀 수 있어요.</p>
 
       <div class="now">
         <h3>지금 본부에서는 <span id="nowStamp"></span></h3>
@@ -845,10 +871,11 @@ body.night .now-card:hover .enter{background:linear-gradient(150deg,#3a4c78,#334
       <div class="ic" id="sheetIcon">🏛️</div>
       <div>
         <h3 id="sheetTitle">대회의실 <em class="cnt" data-count="meeting">2</em></h3>
-        <p id="sheetDesc">부서 요청을 모아 회의로 정리하는 방</p>
+        <p id="sheetDesc">지시가 내려오면 전원이 모여 자료를 취합하고 검수하는 방</p>
       </div>
       <button class="sheet-x" id="sheetClose" aria-label="닫기">✕</button>
     </div>
+    <p class="sheet-tip">✏️ 를 누르면 이름을 바꿀 수 있어요 · ↺ 는 기본 이름으로</p>
     <ul class="members" id="sheetMembers"></ul>
     <div class="sheet-actions">
       <button class="btn btn-primary btn-xs" id="sheetRequest">여기서 요청 보내기</button>
@@ -908,8 +935,7 @@ const TRIP = { start:'2026-12-15', end:'2026-12-18', label:'삿포로 여행' };
 
 const ZONE_META = {
   meeting:{ name:'대회의실', icon:'🏛️', desc:'지시가 내려오면 전원이 모여 자료를 취합하고 검수하는 방', tab:'meeting', tabLabel:'회의실' },
-  center: { name:'두들 지휘실', icon:'💙', desc:'두들 비서실장이 일정·자료·지시를 지휘하는 방', tab:'dash', tabLabel:'대시보드' },
-  lounge: { name:'자료조사 & 서고', icon:'📚', desc:'지시에 쓸 자료를 찾고 모아 두는 방 · 모두 조사 중', tab:'meeting', tabLabel:'자료 요청' }
+  office: { name:'두들 사무실', icon:'💙', desc:'두들과 미니 피클이 각자 책상에서 상시 자료조사하는 방', tab:'dash', tabLabel:'대시보드' }
 };
 
 const DEPTS = [
@@ -929,45 +955,44 @@ const DEPTS = [
 
 /* characters: 8 mini pickles + chief doodle.
    Everyone has two fixed seats drawn in the art:
-     desk  = own chair / sofa / beanbag in 두들 지휘실 or 자료조사실  (상태 B · 자리 복귀)
-     meet  = seat around the 대회의실 table                        (상태 A · 회의실 집합)
-   [x%, y%] is the point the feet rest on, so a seat lines up with the chair.
-   The chief chairs the meeting on his feet at the head of the table. */
+     desk  = own chair at the work benches in 두들 사무실   (상태 B · 자리 복귀)
+     meet  = seat around the 대회의실 table                (상태 A · 회의실 집합)
+   [x%, y%] is the point the feet rest on, so a seat lines up with the chair. */
 const CHARS = [
-  { id:'doodle', name:'두들', role:'비서실장', kind:'doodle', color:'#FFD447', zone:'center',
-    desk:[50.3,58.6], meet:[20.6,73.6], face:1, trip:[58.4,84.6], standAtMeeting:true,
+  { id:'doodle', name:'두들', role:'비서실장', kind:'doodle', color:'#FFD447', zone:'office',
+    desk:[50.9,32.5], meet:[26.3,35.0], face:1, trip:[47.6,45.0],
     mLines:['사장님 지시 처리 중!','자료 취합 완료!','오류 없는지 검수!','다들 확인해 봐요!'],
-    dLines:['사장님 필요할 거 있나 조사 중...','다음 일정 미리 스캔 중!','더 챙길 거 없나 탐색 중...','지휘실 총점검 중!'] },
-  { id:'som', name:'솜', role:'일정·브리핑', kind:'pickle', color:'#A9C9F2', zone:'center',
-    desk:[50.3,42.2], meet:[16.9,44.2], face:1, trip:[41.6,47.2],
+    dLines:['사장님 필요할 거 있나 조사 중...','다음 일정 미리 스캔 중!','더 챙길 거 없나 탐색 중...','사무실 총점검 중!'] },
+  { id:'som', name:'솜', role:'일정·브리핑', kind:'pickle', color:'#A9C9F2', zone:'office',
+    desk:[55.0,53.5], meet:[19.2,44.2], face:1, trip:[51.0,61.0],
     mLines:['일정 자료 취합 완료!','오류 없는지 검수!','일정 충돌 없는지 확인!'],
     dLines:['사장님 필요할 거 있나 조사 중...','다음 일정 미리 스캔 중!','일정표 압축 중!','날짜 다시 확인 중…'] },
-  { id:'yuri', name:'유리', role:'리포트·자료', kind:'pickle', color:'#CBD5E1', zone:'center',
-    desk:[53.6,78.9], meet:[14.7,51.3], face:1, trip:[60.4,84.0],
+  { id:'yuri', name:'유리', role:'리포트·자료', kind:'pickle', color:'#CBD5E1', zone:'office',
+    desk:[61.6,53.5], meet:[31.6,44.5], face:1, trip:[64.5,61.0],
     mLines:['자료 취합 완료!','오류 없는지 검수!','표 다시 맞춰 보는 중!'],
     dLines:['더 챙길 거 없나 탐색 중...','보고서 작성 중!','리포트 표 정리 중!','출처 확인 중!'] },
-  { id:'popo', name:'포포', role:'회의 진행', kind:'pickle', color:'#B9C2F0', zone:'center',
-    desk:[46.6,78.9], meet:[12.4,60.7], face:1, trip:[42.0,88.0],
+  { id:'popo', name:'포포', role:'회의 진행', kind:'pickle', color:'#B9C2F0', zone:'office',
+    desk:[76.0,52.5], meet:[17.2,50.8], face:1, trip:[72.0,61.0],
     mLines:['사장님 지시 처리 중!','회의 안건 취합 완료!','오류 없는지 검수!'],
     dLines:['다음 일정 미리 스캔 중!','회의 안건 미리 뽑는 중!','아젠다 3개 정리!'] },
-  { id:'lala', name:'라라', role:'여행·쇼핑', kind:'pickle', color:'#C3B4E8', zone:'lounge', prop:'tablet',
-    desk:[88.6,51.5], meet:[9.9,71.1], face:1, trip:[86.4,70.5],
+  { id:'lala', name:'라라', role:'여행·쇼핑', kind:'pickle', color:'#C3B4E8', zone:'office',
+    desk:[83.7,52.5], meet:[30.5,50.8], face:1, trip:[87.5,61.0],
     mLines:['삿포로 동선 검수!','자료 취합 완료!','예산 다시 계산!'],
     dLines:['사장님 필요할 거 있나 조사 중...','쇼핑템 검색 중!','동선 겹침 확인!','예산 계산 완료!'] },
-  { id:'momo', name:'모모', role:'소통·메모', kind:'pickle', color:'#A9DED0', zone:'lounge', prop:'tablet',
-    desk:[91.8,59.0], meet:[28.4,43.2], face:-1, trip:[88.2,73.0],
+  { id:'momo', name:'모모', role:'소통·메모', kind:'pickle', color:'#A9DED0', zone:'office', prop:'mug',
+    desk:[55.0,84.0], meet:[15.0,58.0], face:1, trip:[50.0,90.0],
     mLines:['의견 정리 완료!','오류 없는지 검수!','회의 메모 취합!'],
     dLines:['더 챙길 거 없나 탐색 중...','회의 메모 정리 중!','다음 일정 미리 스캔 중!'] },
-  { id:'mimi', name:'미미', role:'자료 수집', kind:'pickle', color:'#F3BFD5', zone:'lounge', prop:'tablet',
-    desk:[75.3,71.0], meet:[27.7,51.2], face:1, trip:[79.6,79.0],
+  { id:'mimi', name:'미미', role:'자료 수집', kind:'pickle', color:'#F3BFD5', zone:'office',
+    desk:[61.6,84.0], meet:[29.4,58.0], face:1, trip:[66.5,90.0],
     mLines:['자료 취합 완료!','사장님 지시 처리 중!','빠진 자료 없는지 검수!'],
     dLines:['요즘 인기템 조사 중','더 챙길 거 없나 탐색 중...','리뷰 읽는 중!'] },
-  { id:'ruru', name:'루루', role:'리서치', kind:'pickle', color:'#D8B8E0', zone:'lounge', prop:'tablet',
-    desk:[82.2,45.0], meet:[26.9,59.4], face:-1, trip:[78.4,57.0],
+  { id:'ruru', name:'루루', role:'리서치', kind:'pickle', color:'#D8B8E0', zone:'office',
+    desk:[75.9,83.5], meet:[12.6,65.0], face:-1, trip:[70.5,90.0],
     mLines:['자료 취합 완료!','오류 없는지 검수!','비교표 검수 중!'],
     dLines:['사장님 필요할 거 있나 조사 중...','리뷰 20개 읽는 중!','비교표 만드는 중'] },
-  { id:'coco', name:'코코', role:'자료 정리', kind:'pickle', color:'#A8E0E8', zone:'lounge', prop:'mug',
-    desk:[87.0,76.5], meet:[26.2,68.1], face:1, trip:[83.8,64.0],
+  { id:'coco', name:'코코', role:'자료 정리', kind:'pickle', color:'#A8E0E8', zone:'office',
+    desk:[83.9,83.5], meet:[28.2,65.0], face:1, trip:[88.5,90.0],
     mLines:['자료 취합 완료!','사장님 지시 처리 중!','빠진 거 없는지 확인!'],
     dLines:['더 챙길 거 없나 탐색 중...','자료 정리 중!','다음 일정 미리 스캔 중!'] }
 ];
@@ -980,7 +1005,7 @@ const LINES = {
     '오늘 브리핑 준비 완료','이 부분 확인 한 번만 부탁해요'
   ],
   doodle:[
-    '사장님, 시킬 일 있어요?','지휘실 준비 완료입니다','오늘 할 일 3건 대기 중이에요',
+    '사장님, 시킬 일 있어요?','사무실 준비 완료입니다','오늘 할 일 3건 대기 중이에요',
     '보고는 제가 모아 둘게요','필요하면 언제든 불러 주세요'
   ],
   meetWork:[
@@ -1139,11 +1164,12 @@ let motionOn = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nodes = [];
 const stageSize = () => ({ w: stage.clientWidth, h: stage.clientHeight });
 
-/* doorways drawn in the art, used when the crew moves between rooms */
-const DOOR_MC = [34.4, 70];    // 대회의실 ↔ 두들 지휘실
-const DOOR_CL = [66.2, 71];    // 두들 지휘실 ↔ 자료조사실
-const WALK_Y  = 87;            // front aisle of every room
-const ROOM_ORDER = ['meeting','center','lounge'];
+/* doorways & aisles drawn in the art, used when the crew moves between rooms */
+const WALK_Y   = 88;           // 앞 통로 (두 방 공통)
+const DOOR_X   = 36.8;         // 중앙 벽 출입구
+const OFF_LEFT_X = 47.6;       // 사무실 왼쪽 통로 (벽 쪽)
+const OFF_MID_X  = 67.7;       // 사무실 가운데 통로 (책상 두 줄 사이)
+const ROOM_ORDER = ['meeting','office'];
 const WORK_CLASS = ['work-typing','work-research','work-meet'];
 
 let workMode = 'desk';         // 'meeting' | 'desk'
@@ -1161,7 +1187,7 @@ function buildChars(){
       '<div class="rig">' + (c.kind === 'doodle' ? doodleSVG(c.prop) : pickleSVG(c.color, c.prop)) + '</div>' +
       '<span class="drop">💧</span>' +
       '<span class="spark">✦</span>' +
-      '<span class="tag">' + c.name + '</span>';
+      '<span class="tag">' + dispOf(c) + '</span>';
     layer.appendChild(el);
 
     const node = {
@@ -1181,7 +1207,7 @@ function buildChars(){
       roamAt: performance.now() + 45000 + Math.random() * 50000
     };
     nodes.push(node);
-    el.addEventListener('click', e => { e.stopPropagation(); reactTo(node); });
+    el.addEventListener('click', e => { e.stopPropagation(); reactTo(node); showNamePop(node); });
     sitAt(node, 'desk');
     place(node);
   });
@@ -1207,8 +1233,7 @@ function setWalking(n, on){
 }
 
 function workClassFor(n, mode){
-  if(mode === 'meeting') return 'work-meet';
-  return n.cfg.zone === 'center' ? 'work-typing' : 'work-research';
+  return (mode === 'meeting') ? 'work-meet' : 'work-typing';
 }
 
 /* put a character on one of its two seats */
@@ -1233,23 +1258,19 @@ function sitAt(n, mode){
 /* waypoints from where the character is now to its target seat */
 function routeFor(n, mode){
   const target = (mode === 'meeting') ? n.meet : n.desk;
-  const targetRoom = (mode === 'meeting') ? 'meeting' : n.cfg.zone;
+  const targetRoom = (mode === 'meeting') ? 'meeting' : 'office';
   const from = n.room;
   if(from === targetRoom) return [target.slice()];
-  /* walk out through the front aisle, cross at the doorway, then step in */
-  const pts = [[n.x, WALK_Y]];
-  let i = ROOM_ORDER.indexOf(from), j = ROOM_ORDER.indexOf(targetRoom);
-  const dir = i < j ? 1 : -1;
-  while(i !== j){
-    const nxt = ROOM_ORDER[i + dir];
-    const door = (ROOM_ORDER[i] === 'meeting' || nxt === 'meeting') ? DOOR_MC : DOOR_CL;
-    pts.push([door[0], WALK_Y]);
-    pts.push([door[0], door[1]]);
-    if(nxt !== targetRoom) pts.push([door[0], WALK_Y]);
-    i += dir;
+  /* 두 방 사이: 앞 통로 → 벽 출입구 → 사무실 왼쪽 통로 → 그 줄 앞 복도 → 자리 */
+  const rowY = (target[1] < 70) ? 61 : 76;
+  const corr = (target[0] > 68) ? OFF_MID_X : OFF_LEFT_X;
+  if(targetRoom === 'office'){
+    return [[n.x, WALK_Y], [DOOR_X, WALK_Y], [OFF_LEFT_X, WALK_Y],
+            [OFF_LEFT_X, rowY], [corr, rowY], [corr, target[1]], target.slice()];
   }
-  pts.push(target.slice());
-  return pts;
+  const backY = (n.y < 70) ? 61 : 76;
+  const backCorr = (n.x > 68) ? OFF_MID_X : OFF_LEFT_X;
+  return [[n.x, backY], [backCorr, backY], [backCorr, WALK_Y], [DOOR_X, WALK_Y], [target[0], WALK_Y], target.slice()];
 }
 
 function sendTo(n, mode, delay){
@@ -1312,6 +1333,47 @@ function reactTo(n){
   n.el.classList.add('hop');
   setTimeout(() => n.el.classList.remove('hop'), 520);
 }
+
+/* ---------- 캐릭터 이름 바로 바꾸기 (맵에서 캐릭터 클릭) ---------- */
+const namePop = $('#namePop');
+const namePopInput = $('#namePopInput');
+let namePopId = null;
+function showNamePop(n){
+  const c = n.cfg;
+  namePopId = c.id;
+  namePopInput.value = dispOf(c);
+  namePop.style.left = n.x + '%';
+  namePop.style.top  = n.y + '%';
+  namePop.hidden = false;
+  setTimeout(() => { namePopInput.focus(); namePopInput.select(); }, 30);
+}
+function hideNamePop(){ namePop.hidden = true; namePopId = null; }
+function commitNamePop(){
+  if(!namePopId) return;
+  const c = charById(namePopId);
+  setCharName(namePopId, namePopInput.value);
+  if(c) toast(dispOf(c) + '(으)로 바꿨어요');
+  hideNamePop();
+}
+namePop.addEventListener('click', e => e.stopPropagation());
+$('#namePopSave').addEventListener('click', commitNamePop);
+$('#namePopBack').addEventListener('click', () => {
+  if(!namePopId) return;
+  const c = charById(namePopId);
+  setCharName(namePopId, c ? c.name : '');
+  if(c) toast(c.name + '(으)로 되돌렸어요');
+  hideNamePop();
+});
+$('#namePopX').addEventListener('click', hideNamePop);
+namePopInput.addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); commitNamePop(); }
+  if(e.key === 'Escape'){ e.preventDefault(); hideNamePop(); }
+});
+document.addEventListener('click', e => {
+  if(namePop.hidden) return;
+  if(e.target.closest('#namePop') || e.target.closest('.char')) return;
+  hideNamePop();
+});
 
 /* ---------- loop ---------- */
 let last = performance.now();
@@ -1397,9 +1459,9 @@ function updateModeUI(){
     : '가동 중 · 각자 자리에서 자료조사 중';
 }
 function updateZoneCounts(){
-  const cnt = { meeting:0, center:0, lounge:0 };
+  const cnt = { meeting:0, office:0 };
   if(workMode === 'meeting') cnt.meeting = CHARS.length;
-  else CHARS.forEach(c => { cnt[c.zone] += 1; });
+  else cnt.office = CHARS.length;
   $$('[data-count]').forEach(el => {
     const z = el.dataset.count;
     if(cnt[z] !== undefined) el.textContent = String(cnt[z]);
@@ -1480,36 +1542,108 @@ modeBtn.addEventListener('click', () => {
 const sheetWrap = $('#sheetWrap');
 let sheetZone = null;
 
+/* ---------- 이름 바꾸기 ---------- */
+const NAMES = STORE.get('names', {}) || {};      // id → 내가 정한 이름
+function charById(id){ return CHARS.find(c => c.id === id); }
+function dispOf(c){ return (c && NAMES[c.id]) ? NAMES[c.id] : (c ? c.name : ''); }
+/* 업무·할 일은 기본 이름으로 저장하고, 보여 줄 때만 바꿈 이름으로 */
+function dname(baseName){
+  const c = CHARS.find(x => x.name === baseName);
+  return c ? dispOf(c) : baseName;
+}
+function setCharName(id, val){
+  const c = charById(id);
+  if(!c) return false;
+  const v = String(val || '').replace(/\s+/g, ' ').trim().slice(0, 8);
+  if(!v || v === c.name) delete NAMES[id];
+  else NAMES[id] = v;
+  STORE.set('names', NAMES);
+  applyNames();
+  return true;
+}
+function applyNames(){
+  nodes.forEach(n => {
+    const tag = n.el.querySelector('.tag');
+    if(tag) tag.textContent = dispOf(n.cfg);
+  });
+  $$('#sheetMembers .nm').forEach(el => {
+    const c = charById(el.dataset.id);
+    if(c) el.textContent = dispOf(c);
+  });
+  $$('#sheetMembers [data-ren]').forEach(b => {
+    const c = charById(b.dataset.ren);
+    if(c) b.setAttribute('aria-label', dispOf(c) + ' 이름 변경');
+  });
+  fillWhoSelects();
+  renderDepts();
+  renderTasks();
+}
+
 function zoneMembers(zone){ return CHARS.filter(c => c.zone === zone); }
 function memberStatus(c){
   const t = state.tasks.find(t => !t.done && t.who === c.name);
   if(t) return t.text.length > 12 ? t.text.slice(0, 12) + '…' : t.text;
-  return (workMode === 'meeting') ? '회의 중' : '자료 조사 중';
+  return (workMode === 'meeting') ? '회의 중' : '상시 자료조사 중';
 }
 
 function openSheet(zone){
   sheetZone = zone;
   const meta = ZONE_META[zone];
-  /* 대회의실은 전원이 함께 쓰는 방이라 항상 전원을 보여 준다 */
-  const mem = (zone === 'meeting') ? CHARS : zoneMembers(zone);
+  /* 두 방 모두 전원이 함께 쓰는 방이라 항상 전원을 보여 준다 */
+  const mem = CHARS;
   $('#sheetIcon').textContent = meta.icon;
   $('#sheetTitle').innerHTML = meta.name + ' <em class="cnt">' + mem.length + '</em>';
   $('#sheetDesc').textContent = meta.desc;
   const list = $('#sheetMembers');
   const fills = ['#dfe8fb','#efecfc','#e6f6f2','#f4ecfa','#eef1f7'];
   list.innerHTML = mem.map((c, i) => `
-    <li class="member">
+    <li class="member" data-mem="${c.id}">
       <span class="ava" style="background:${fills[i % fills.length]}">${c.kind === 'doodle' ? 'ㄷ' : '🥒'}</span>
-      <span><span class="nm">${c.name}</span> <span class="rl">${c.role}</span></span>
+      <span class="nm-wrap"><span class="nm" data-id="${c.id}">${dispOf(c)}</span> <span class="rl">${c.role}</span></span>
       <span class="st">${memberStatus(c)}</span>
+      <button class="ren" type="button" data-ren="${c.id}" title="이름 바꾸기" aria-label="${dispOf(c)} 이름 변경">✏️</button>
     </li>`).join('');
-  $('#sheetWho').innerHTML = DEPTS.map(d => `<option value="${d.who}">${d.who} · ${d.name}</option>`).join('');
+  $('#sheetWho').innerHTML = DEPTS.map(d => `<option value="${d.who}">${dname(d.who)} · ${d.name}</option>`).join('');
   $('#sheetForm').hidden = true;
   $('#sheetTab').textContent = ZONE_META[zone].tabLabel + ' 열기 →';
   sheetWrap.classList.add('open');
   sheetWrap.setAttribute('aria-hidden', 'false');
   setTimeout(() => $('#sheetClose').focus(), 60);
 }
+
+/* 시트 안에서 바로 이름 고치기 */
+$('#sheetMembers').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ren]');
+  if(!b) return;
+  const c = charById(b.dataset.ren);
+  if(!c) return;
+  const li = b.closest('.member');
+  const wrap = li.querySelector('.nm-wrap');
+  const wasCustom = !!NAMES[c.id];
+  wrap.innerHTML =
+    '<input class="ren-inp" maxlength="8" aria-label="새 이름" value="' + escapeHtml(dispOf(c)) + '">' +
+    '<button class="ren-ok" type="button">저장</button>' +
+    (wasCustom ? '<button class="ren-back" type="button" title="기본 이름으로">↺ 기본</button>' : '');
+  const inp = wrap.querySelector('.ren-inp');
+  inp.focus(); inp.select();
+  const commit = () => {
+    setCharName(c.id, inp.value);
+    toast(dispOf(charById(c.id)) + '(으)로 바꿨어요');
+    openSheet(sheetZone);
+  };
+  wrap.querySelector('.ren-ok').addEventListener('click', commit);
+  const back = wrap.querySelector('.ren-back');
+  if(back) back.addEventListener('click', () => {
+    setCharName(c.id, c.name);
+    toast(c.name + '(으)로 되돌렸어요');
+    openSheet(sheetZone);
+  });
+  inp.addEventListener('keydown', ev => {
+    if(ev.key === 'Enter'){ ev.preventDefault(); commit(); }
+    if(ev.key === 'Escape'){ ev.preventDefault(); openSheet(sheetZone); }
+  });
+});
+
 function closeSheet(){
   sheetWrap.classList.remove('open');
   sheetWrap.setAttribute('aria-hidden', 'true');
@@ -1586,7 +1720,7 @@ function renderTasks(){
       <button class="check" aria-label="${t.done ? '완료 취소' : '완료 표시'}" data-act="toggle">✓</button>
       <span class="t-text">${escapeHtml(t.text)}</span>
       <span style="display:flex;align-items:center;gap:6px">
-        <span class="who">${escapeHtml(t.who)}</span>
+        <span class="who">${escapeHtml(dname(t.who))}</span>
         <button class="del" aria-label="삭제" data-act="del">✕</button>
       </span>
     </li>`).join('') : '<li class="empty">아직 할 일이 없어요. 위에서 하나 추가해 보세요.</li>';
@@ -1601,7 +1735,7 @@ function renderTasks(){
   }).filter(r => r.n > 0);
   bars.innerHTML = rows.map(r => `
     <div class="db-row">
-      <span>${r.d.icon} ${r.d.who}</span>
+      <span>${r.d.icon} ${dname(r.d.who)}</span>
       <span class="bar"><i style="width:${r.p}%;background:linear-gradient(90deg,${r.d.color},${shade(r.d.color,-0.18)})"></i></span>
       <b>${r.p}%</b>
     </div>`).join('');
@@ -1640,7 +1774,7 @@ function renderNow(){
   const ul = $('#nowList');
   if(!ul) return;
   const inMeeting = (workMode === 'meeting');
-  ul.innerHTML = ['meeting','center','lounge'].map(z => {
+  ul.innerHTML = ['meeting','office'].map(z => {
     const meta = ZONE_META[z];
     const mem = zoneMembers(z);
     const pending = state.tasks.find(t => !t.done && mem.some(m => m.name === t.who));
@@ -1653,11 +1787,11 @@ function renderNow(){
       sub = '<b>대회의실로 집합</b> · 자리 비움';
     }else if(pending){
       const owner = mem.find(m => m.name === pending.who) || mem[0];
-      sub = `<b>${owner.name}</b> · ${escapeHtml(pending.text)}`;
+      sub = `<b>${dispOf(owner)}</b> · ${escapeHtml(pending.text)}`;
     }else if(mem[0]){
-      sub = `<b>${mem[0].name}</b> · ${mem[0].role} 작업 중`;
+      sub = `<b>${dispOf(mem[0])}</b> · ${mem[0].role} 작업 중`;
     }else{
-      sub = '자료 조사 중';
+      sub = '상시 자료조사 중';
     }
     return `<li class="now-card" data-zone="${z}" role="button" tabindex="0" aria-label="${meta.name} 입장">
       <span class="ic">${meta.icon}</span>
@@ -1692,7 +1826,7 @@ function renderDepts(){
         <span class="dept-av" style="background:linear-gradient(160deg,#fff,${d.color}55)">${d.icon}</span>
         <span>
           <span class="dept-name">${d.name}</span>
-          <span class="dept-role" style="display:block">${d.who} 담당</span>
+          <span class="dept-role" style="display:block">${dname(d.who)} 담당</span>
         </span>
       </div>
       <p class="tpl">${escapeHtml(d.tpl)}</p>
@@ -1710,7 +1844,7 @@ $('#deptGrid').addEventListener('click', e => {
   if(b.dataset.act === 'copy') copyText(d.tpl);
   if(b.dataset.act === 'give'){
     const own = CHARS.find(c => c.name === d.who);
-    openSheet(own ? own.zone : 'center');
+    openSheet(own ? own.zone : 'office');
     $('#sheetForm').hidden = false;
     $('#sheetWho').value = d.who;
     $('#sheetText').value = d.tpl;
@@ -1723,10 +1857,10 @@ $('#deptGrid').addEventListener('click', e => {
   }
 });
 $('#copyAll').addEventListener('click', () => {
-  copyText(DEPTS.map(d => `[${d.name} · ${d.who}]\n${d.tpl}`).join('\n\n'));
+  copyText(DEPTS.map(d => `[${d.name} · ${dname(d.who)}]\n${d.tpl}`).join('\n\n'));
 });
 function fillWhoSelects(){
-  const opts = DEPTS.map(d => `<option value="${d.who}">${d.who} · ${d.name}</option>`).join('');
+  const opts = DEPTS.map(d => `<option value="${d.who}">${dname(d.who)} · ${d.name}</option>`).join('');
   ['#taskWho', '#composeWho', '#sheetWho'].forEach(sel => { const el = $(sel); if(el) el.innerHTML = opts; });
 }
 $('#composeCopy').addEventListener('click', () => {
@@ -1910,7 +2044,7 @@ function boot(){
   const sc = $('#mapScroll');
   const centerMap = () => {
     if(window.innerWidth <= 760 && sc.scrollWidth > sc.clientWidth + 10){
-      sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.48;
+      sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.42;
     }
   };
   setTimeout(centerMap, 260);
