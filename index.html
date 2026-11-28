@@ -271,9 +271,11 @@ body.night .char .bubble::after{background:rgba(26,29,33,.96);border-color:rgba(
 /* seated: cut the legs so the body rests on the chair */
 .char.sit .rig{clip-path:inset(0 0 23% 0);transform:translateY(23%) scaleX(var(--flip,1))}
 .char.is-chief.sit .rig{clip-path:inset(0 0 9% 0);transform:translateY(9%) scaleX(var(--flip,1))}
-.char.sit .bubble{bottom:82%}
-.char.is-chief.sit .bubble{bottom:96%}
-.char.sit .tag{bottom:-4%}
+.char.sit .bubble{bottom:99%}
+.char.is-chief.sit .bubble{bottom:99%}
+.char.sit .tag{bottom:102%}
+.char.sit.tag-low .tag{bottom:-9%}
+.char.sit.tag-low .bubble{bottom:96%}
 
 /* working motion */
 .char.working .rig img{animation:typeBob .62s ease-in-out infinite}
@@ -1183,6 +1185,7 @@ function place(n){
   n.el.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -100%) scale(${s.toFixed(3)})`;
   const rig = n.el.querySelector('.rig');
   if(rig) rig.style.setProperty('--flip', n.face < 0 ? -1 : 1);
+  n.el.classList.toggle('tag-low', n.y >= 74);
   n.el.style.zIndex = String(10 + Math.round(n.y * 2));
 }
 
