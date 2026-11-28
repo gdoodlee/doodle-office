@@ -1126,7 +1126,7 @@ function findPath(from, to){
 }
 
 /* ---- build characters ---- */
-function spriteOf(c){ return c.kind === 'ceo' || c.kind === 'doodle' ? null : 'assets/chars/' + c.id + '.png' + ASSET; }
+function spriteOf(c){ return c.kind === 'doodle' ? null : 'assets/chars/' + c.id + '.png' + ASSET; }
 const COSTUME = STORE.get('costumes', {}) || {};
 
 function buildChars(){
