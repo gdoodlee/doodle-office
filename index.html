@@ -1045,6 +1045,7 @@ function switchTab(key){
   if(nav) nav.scrollIntoView({ block:'nearest' });
   if(key === 'dash') renderTasks();
   if(key === 'cal') renderCal();
+  if(key === 'map') requestAnimationFrame(() => nodes.forEach(n => place(n)));
   window.scrollTo({ top:0, behavior:'smooth' });
 }
 $$('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
@@ -1136,7 +1137,7 @@ const stage = $('#stage');
 const layer = $('#chars');
 let motionOn = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nodes = [];
-const stageSize = () => ({ w: stage.clientWidth || 1, h: stage.clientHeight || 1 });
+const stageSize = () => ({ w: stage.clientWidth, h: stage.clientHeight });
 
 /* doorways drawn in the art, used when the crew moves between rooms */
 const DOOR_MC = [34.4, 70];    // 대회의실 ↔ 두들 지휘실
@@ -1188,6 +1189,7 @@ function buildChars(){
 
 function place(n){
   const { w, h } = stageSize();
+  if(!(w > 2) || !(h > 2)) return;      // map tab hidden → keep the last transform
   const px = n.x / 100 * w;
   const py = n.y / 100 * h;
   const depth = Math.max(0, Math.min(1, (n.y - 30) / 60));   // 0 back .. 1 front
@@ -1367,10 +1369,10 @@ function updateNode(n, now, dt, w, h){
 function loop(now){
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  if(!motionOn){ running = false; return; }
   const { w, h } = stageSize();
-  nodes.forEach(n => updateNode(n, now, dt, w, h));
-  if(motionOn) requestAnimationFrame(loop);
-  else running = false;
+  if(w > 2 && h > 2) nodes.forEach(n => updateNode(n, now, dt, w, h));
+  requestAnimationFrame(loop);
 }
 function startLoop(){
   if(running || !motionOn) return;
