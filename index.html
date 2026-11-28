@@ -371,7 +371,9 @@ body.night .tmpls .cp{background:rgba(255,212,59,.16);color:#FFE6A6}
   body{padding:12px 10px 34px}
   .brand h1{font-size:17px}
   .hud{width:100%}
-  .chip{flex:1;min-width:0}
+  .chip{flex:1;min-width:0;padding:6px 10px}
+  .chip b{font-size:15.5px}
+  .chip small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mode-btn{flex:none}
   .room{min-height:172px}
   .hall{min-height:330px}
@@ -853,6 +855,12 @@ body.night .tmpls .cp{background:rgba(255,212,59,.16);color:#FFE6A6}
     nyang:  cat()
   };
 
+  // 캐릭터 → 담당 부서
+  const CHAR_DEPT = {
+    doodle: "doodle", brie: "brief", momo: "memo",
+    ruru: "trip", popo: "report", nyang: "lounge"
+  };
+
   /* ---------------- content ---------------- */
   const DEPTS = {
     doodle: {
@@ -972,7 +980,7 @@ body.night .tmpls .cp{background:rgba(255,212,59,.16);color:#FFE6A6}
   }
   const charEls = $$(".char");
   charEls.forEach((el, i) => {
-    const dept = DEPTS[el.dataset.char];
+    const dept = DEPTS[CHAR_DEPT[el.dataset.char]];
     if (!dept) return;
     let idx = 0;
     setTimeout(() => speak(el, dept.lines[0]), 700 + i * 800);
@@ -1052,7 +1060,8 @@ body.night .tmpls .cp{background:rgba(255,212,59,.16);color:#FFE6A6}
   $$(".char").forEach(el => {
     el.addEventListener("click", e => {
       e.stopPropagation();
-      const key = el.dataset.char;
+      const charKey = el.dataset.char;
+      const key = CHAR_DEPT[charKey] || charKey;
       const d = DEPTS[key];
       el.classList.remove("hop");
       void el.offsetWidth;
