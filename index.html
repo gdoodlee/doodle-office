@@ -1623,7 +1623,7 @@ function boot(){
   const sc = $('#mapScroll');
   const centerMap = () => {
     if(window.innerWidth <= 760 && sc.scrollWidth > sc.clientWidth + 10){
-      sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.42;
+      sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.48;
     }
   };
   setTimeout(centerMap, 260);
