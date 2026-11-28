@@ -233,14 +233,14 @@ body.night .zone{border-color:rgba(220,228,236,.4)}
 /* characters */
 .chars{position:absolute;inset:0;pointer-events:none}
 .char{
-  position:absolute;left:0;top:0;width:3.05%;pointer-events:auto;cursor:pointer;
+  position:absolute;left:0;top:0;width:3.55%;pointer-events:auto;cursor:pointer;
   transform-origin:50% 100%;will-change:transform;
 }
 .char .rig{position:relative;width:100%;height:0;padding-bottom:180%;transform:scaleX(var(--flip,1));transition:transform .18s ease}
 .char .rig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;
   filter:drop-shadow(0 6px 6px rgba(15,18,22,.32));transform-origin:50% 100%;transition:filter .3s ease}
 body.night .char .rig img{filter:drop-shadow(0 0 8px rgba(180,200,225,.22)) drop-shadow(0 6px 8px rgba(0,0,0,.5))}
-.char.is-chief{width:4.3%}
+.char.is-chief{width:4.7%}
 .char.is-chief .rig{padding-bottom:128%}
 .char .tag{
   position:absolute;left:50%;bottom:-9%;transform:translateX(-50%);
@@ -269,9 +269,9 @@ body.night .char .bubble::after{background:rgba(26,29,33,.96);border-color:rgba(
 @keyframes hop{0%{transform:translateY(0) scaleY(1)}30%{transform:translateY(-14%) scaleY(1.05)}60%{transform:translateY(0) scaleY(.95)}100%{transform:translateY(0) scaleY(1)}}
 
 /* seated: cut the legs so the body rests on the chair */
-.char.sit .rig{clip-path:inset(0 0 27% 0);transform:translateY(27%) scaleX(var(--flip,1))}
+.char.sit .rig{clip-path:inset(0 0 23% 0);transform:translateY(23%) scaleX(var(--flip,1))}
 .char.is-chief.sit .rig{clip-path:inset(0 0 9% 0);transform:translateY(9%) scaleX(var(--flip,1))}
-.char.sit .bubble{bottom:78%}
+.char.sit .bubble{bottom:82%}
 .char.is-chief.sit .bubble{bottom:96%}
 .char.sit .tag{bottom:-4%}
 
@@ -619,9 +619,8 @@ body.night .name-pop{background:rgba(24,27,31,.98);border-color:rgba(235,240,245
               <span class="zone-label">💙 직원 사무실 <em data-count="office">9</em></span>
             </div>
 
-            <span class="team-badge" style="left:73.3%;top:17.9%">🧑‍💼 두들 <small>비서실장</small></span>
-            <span class="team-badge" style="left:70.6%;top:36.7%">💼 경영지원팀</span>
-            <span class="team-badge" style="left:84.4%;top:36.7%">📝 기획팀</span>
+            <span class="team-badge" style="left:70.4%;top:36.2%">💼 경영지원팀</span>
+            <span class="team-badge" style="left:84.4%;top:36.2%">📝 기획팀</span>
             <span class="team-badge" style="left:78.6%;top:59.2%">📣 마케팅·디자인팀</span>
 
             <div class="chars" id="chars" aria-hidden="true"></div>
@@ -1083,9 +1082,8 @@ const EDGES = [
   ['c_dr','c_cr2'],['c_dr','c_cr3'],['c_dr','o_dl'],
   ['o_dl','o_l'],['o_l','o_l1'],['o_l1','o_lt'],['o_lt','o_ltop'],['o_ltop','o_top'],
   ['o_top','o_dsk'],['o_top','o_r1'],['o_r1','o_rl'],
-  ['o_top','o_m'],['o_m','o_ml'],['o_m','s_som'],['o_m','s_momo'],['o_m','s_yuri'],
-  ['o_ml','s_lala'],['o_ml','s_ruru'],
-  ['o_ml','o_g'],['o_g','o_gb'],['o_gb','o_fm'],['o_fm','s_coco'],['o_fm','o_fl'],['o_fl','s_mimi'],
+  ['o_top','o_m'],['o_m','o_ml'],['o_m','s_momo'],['o_m','s_yuri'],
+  ['o_ml','s_lala'],['o_ml','o_g'],['o_g','o_gb'],['o_gb','s_ruru'],['o_gb','o_fm'],['o_fm','s_coco'],['o_fm','o_fl'],['o_fl','s_mimi'],
   ['o_fl','o_f'],['o_f','o_l'],
   ['o_dsk','o_desk'],
   ['s_som','o_l1'],['s_popo','o_rl'],
@@ -1159,7 +1157,7 @@ function buildChars(){
       face: c.face || 1,
       speed: 0.115 + Math.random() * 0.02,
       state: 'sit', walking: false, queue: [], mode: 'desk', departAt: 0,
-      line: '', bubbleAt: performance.now() + 1500 + Math.random() * 5000
+      line: '', bubbleAt: performance.now() + 2000 + Math.random() * 22000
     };
     nodes.push(node);
     el.addEventListener('click', e => { e.stopPropagation(); reactTo(node); showNamePop(node); });
@@ -1256,6 +1254,10 @@ function say(n, text, ms){
     setTimeout(() => { if(!n.el.classList.contains('say')) b.textContent = ''; }, 320);
   }, ms || 2800);
 }
+/* 말풍선은 동시에 2~3개만 띄운다 (열일하는 느낌만, 정신없지 않게) */
+function canTalk(atMost){
+  return nodes.filter(x => x.el.classList.contains('say')).length < (atMost || 3);
+}
 function workLine(n){
   const pool = (n.mode === 'meeting') ? n.cfg.mLines : n.cfg.dLines;
   const free = pool.filter(t => !usedLines.has(t));
@@ -1343,8 +1345,8 @@ let running = false;
 
 function updateNode(n, now, dt, w, h){
   if(now > n.bubbleAt && !n.el.classList.contains('say')){
-    say(n, workLine(n));
-    n.bubbleAt = now + 6500 + Math.random() * 9000;
+    if(canTalk(2)) say(n, workLine(n));
+    n.bubbleAt = now + 7000 + Math.random() * 16000;
   }
   if(n.state === 'wait'){
     if(now < n.departAt) return;
