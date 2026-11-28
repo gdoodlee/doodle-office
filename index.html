@@ -239,7 +239,7 @@ body.night .zone-label em{background:#26304c;color:#a8c0ff}
   transition:filter .3s ease;
   will-change:transform;
 }
-.char.is-chief{width:5.4%}
+.char.is-chief{width:5.9%}
 .char .rig{position:relative;width:100%;height:0;padding-bottom:125%;transform:scaleX(var(--flip,1));transition:transform .18s ease}
 .char .eye{transform-box:fill-box;transform-origin:center}
 .sheet-head h3 .cnt{font-style:normal;min-width:17px;height:17px;padding:0 5px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(150deg,#f6f9ff,#e2eafb);color:#5a7ed6;font-size:10px;font-weight:800;border:1px solid rgba(120,150,200,.3)}
@@ -869,12 +869,12 @@ const DEPTS = [
 
 /* characters: 8 mini pickles + chief doodle.  Each walker patrols a floor path
    (ordered waypoints inside its room) with a small personal offset. */
-const PATH_CENTER = [[36.6,44],[36.6,56],[36.6,68],[37,80],[38,86],[45,88],[60,90],[62.5,80],[63.5,68],[63.5,56],[63.5,44]];
-const PATH_MEET   = [[8.5,42],[8,54],[8.5,64],[9.5,70],[14,72],[20,72],[26,71],[29,68],[30.5,60],[31,50],[31,44]];
+const PATH_CENTER = [[37.2,44],[37.2,56],[37.2,68],[37.4,80],[38,86],[45,87],[60,87],[62.4,80],[63.4,68],[63.4,56],[63.4,44]];
+const PATH_MEET   = [[8.5,42],[8,54],[8.5,64],[9.5,70],[14,72],[20,72],[26,71],[29,68]];
 const PATH_LOUNGE = [[73,50],[73,62],[73,74],[74,84],[77,86],[80,89],[86,89],[90,87],[92,78],[92,70]];
 const CHARS = [
   { id:'doodle', name:'두들', role:'비서실장', kind:'doodle', color:'#FFD447', zone:'center',
-    path:PATH_CENTER, off:[0.9,0], at:8 },
+    path:PATH_CENTER, off:[0.6,0], at:8 },
   { id:'som', name:'솜', role:'일정·브리핑', kind:'pickle', color:'#A9C9F2', zone:'center',
     path:PATH_CENTER, off:[-0.7,0.4], at:2 },
   { id:'yuri', name:'유리', role:'리포트·자료', kind:'pickle', color:'#CBD5E1', zone:'center',
