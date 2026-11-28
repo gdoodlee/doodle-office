@@ -541,6 +541,7 @@ body.night .now-card:hover .enter{background:linear-gradient(150deg,#3a4c78,#334
   background:var(--card-solid);border:1px solid var(--line);color:var(--ink-3);flex:0 0 auto}
 .member .ren:hover{background:var(--blue-soft);color:var(--blue);border-color:rgba(90,126,214,.35)}
 .nm-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.ren-edit{display:inline-flex;align-items:center;gap:5px}
 .ren-inp{width:96px;padding:5px 8px;border-radius:9px;border:1.5px solid var(--blue-2);background:var(--card-solid);
   font-size:12px;font-weight:800;letter-spacing:-.02em}
 .ren-inp:focus{outline:none;box-shadow:0 0 0 3px rgba(127,156,235,.18)}
@@ -960,7 +961,7 @@ const DEPTS = [
    [x%, y%] is the point the feet rest on, so a seat lines up with the chair. */
 const CHARS = [
   { id:'doodle', name:'두들', role:'비서실장', kind:'doodle', color:'#FFD447', zone:'office',
-    desk:[50.9,32.5], meet:[26.3,35.0], face:1, trip:[47.6,45.0],
+    desk:[51.6,32.5], meet:[26.3,35.0], face:1, trip:[47.6,45.0],
     mLines:['사장님 지시 처리 중!','자료 취합 완료!','오류 없는지 검수!','다들 확인해 봐요!'],
     dLines:['사장님 필요할 거 있나 조사 중...','다음 일정 미리 스캔 중!','더 챙길 거 없나 탐색 중...','사무실 총점검 중!'] },
   { id:'som', name:'솜', role:'일정·브리핑', kind:'pickle', color:'#A9C9F2', zone:'office',
@@ -1619,20 +1620,25 @@ $('#sheetMembers').addEventListener('click', e => {
   if(!c) return;
   const li = b.closest('.member');
   const wrap = li.querySelector('.nm-wrap');
+  const nmEl = wrap.querySelector('.nm');
+  if(nmEl) nmEl.hidden = true;
   const wasCustom = !!NAMES[c.id];
-  wrap.innerHTML =
+  const ed = document.createElement('span');
+  ed.className = 'ren-edit';
+  ed.innerHTML =
     '<input class="ren-inp" maxlength="8" aria-label="새 이름" value="' + escapeHtml(dispOf(c)) + '">' +
     '<button class="ren-ok" type="button">저장</button>' +
     (wasCustom ? '<button class="ren-back" type="button" title="기본 이름으로">↺ 기본</button>' : '');
-  const inp = wrap.querySelector('.ren-inp');
+  wrap.appendChild(ed);
+  const inp = ed.querySelector('.ren-inp');
   inp.focus(); inp.select();
   const commit = () => {
     setCharName(c.id, inp.value);
     toast(dispOf(charById(c.id)) + '(으)로 바꿨어요');
     openSheet(sheetZone);
   };
-  wrap.querySelector('.ren-ok').addEventListener('click', commit);
-  const back = wrap.querySelector('.ren-back');
+  ed.querySelector('.ren-ok').addEventListener('click', commit);
+  const back = ed.querySelector('.ren-back');
   if(back) back.addEventListener('click', () => {
     setCharName(c.id, c.name);
     toast(c.name + '(으)로 되돌렸어요');
