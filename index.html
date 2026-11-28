@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>두들 비서실 · Doodle's Office</title>
+<meta name="description" content="두들과 부서별 미니 비서들이 일하는 귀여운 비서실. 오늘 할 일, 요청 문구 복사, 여행 D-day를 한눈에.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFF7EC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD43B'/%3E%3Cpath d='M46 18H28a9 9 0 0 0-9 9v10a9 9 0 0 0 9 9h18' fill='none' stroke='%233B3A46' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* ============ tokens ============ */
+:root{
+  --bg:#FFF7EC; --bg-a:#FFEBCB; --bg-b:#E6F4FF;
+  --card:#FFFFFF; --card-2:#FFFCF4;
+  --ink:#3B3A46; --ink-2:#7C7789; --line:rgba(59,58,70,.10);
+  --yellow:#FFD43B; --yellow-deep:#F0BE1C; --pink:#FF9DB1;
+  --shadow:0 12px 28px rgba(126,98,49,.09), 0 2px 6px rgba(126,98,49,.05);
+  --shadow-hi:0 18px 36px rgba(126,98,49,.16), 0 3px 8px rgba(126,98,49,.07);
+  --r:22px;
+}
+body.night{
+  --bg:#161925; --bg-a:#2A2040; --bg-b:#122A38;
+  --card:#232838; --card-2:#1C2130;
+  --ink:#F2EEE4; --ink-2:#A7A2BA; --line:rgba(255,255,255,.10);
+  --shadow:0 14px 30px rgba(0,0,0,.34), 0 2px 6px rgba(0,0,0,.2);
+  --shadow-hi:0 20px 40px rgba(0,0,0,.45), 0 3px 8px rgba(0,0,0,.25);
+}
+
+/* ============ base ============ */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; padding:18px clamp(12px,3vw,34px) 46px;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  color:var(--ink); line-height:1.5; word-break:keep-all;
+  background:
+    radial-gradient(900px 520px at 8% -12%, var(--bg-a), transparent 62%),
+    radial-gradient(760px 500px at 100% -6%, var(--bg-b), transparent 58%),
+    var(--bg);
+  min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .6s ease, color .3s ease;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;border-radius:10px}
+.app{max-width:1180px;margin:0 auto;display:grid;gap:14px}
+
+/* ============ top bar ============ */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);
+  padding:12px 16px;box-shadow:var(--shadow);transition:background-color .4s,border-color .4s;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:50px;height:50px;flex:none;border-radius:16px;
+  background:linear-gradient(160deg,#FFEC8C,#FFD43B 60%,#F7C51E);
+  display:grid;place-items:center;
+  box-shadow:inset 0 -3px 0 rgba(200,150,10,.28), 0 6px 14px rgba(240,190,28,.32);
+}
+.logo svg{width:34px;height:34px;display:block}
+.brand h1{font-size:19px;letter-spacing:-.5px;line-height:1.2}
+.brand .en{display:block;font-size:10px;font-weight:700;letter-spacing:1.4px;color:var(--ink-2);margin-top:2px}
+.brand .tag{font-size:12px;color:var(--ink-2);margin-top:3px}
+.hud{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.chip{
+  background:var(--card-2);border:1.5px solid var(--line);border-radius:16px;
+  padding:7px 12px;display:grid;gap:0;min-width:96px;
+}
+.chip b{font-size:17px;letter-spacing:-.4px;font-variant-numeric:tabular-nums;line-height:1.25}
+.chip small{font-size:10.5px;color:var(--ink-2);font-weight:600}
+.chip.dday b{color:#E8722F}
+body.night .chip.dday b{color:#FFB377}
+.mode-btn{
+  display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:16px;
+  border:1.5px solid var(--line);background:var(--card-2);font-size:13px;font-weight:700;
+  transition:transform .15s, background-color .3s;
+}
+.mode-btn:hover{transform:translateY(-2px)}
+.mode-btn .ico{font-size:16px}
+
+/* ============ office grid ============ */
+.office{
+  display:grid;gap:12px;
+  grid-template-columns:1fr 1.14fr 1fr;
+  grid-template-areas:
+    "brief hall memo"
+    "trip  hall report"
+    "lounge lounge meeting";
+}
+@media (max-width:900px){
+  .office{
+    grid-template-columns:1fr 1fr;
+    grid-template-areas:
+      "hall hall"
+      "brief memo"
+      "trip report"
+      "lounge meeting";
+  }
+}
+@media (max-width:600px){
+  .office{
+    grid-template-columns:1fr;
+    grid-template-areas:"hall" "brief" "memo" "trip" "report" "lounge" "meeting";
+  }
+}
+
+.room{
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  min-height:186px;border-radius:20px;border:1.5px solid var(--line);
+  background:var(--floor);box-shadow:var(--shadow);text-align:left;cursor:pointer;
+  transition:transform .18s ease, box-shadow .18s ease, border-color .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.room:hover{transform:translateY(-3px);box-shadow:var(--shadow-hi)}
+.room.active{border-color:#FFD43B;box-shadow:0 0 0 3px rgba(255,212,59,.35), var(--shadow-hi)}
+.room .wall{
+  position:relative;height:44%;min-height:74px;flex:none;background:var(--wall);
+  border-bottom:2px solid rgba(59,58,70,.07);
+}
+.room .wall::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 85%);
+}
+body.night .room .wall::after{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.12))}
+.room .floor{position:relative;flex:1;overflow:hidden;background:var(--floor)}
+.room .floor::before{
+  content:"";position:absolute;inset:0;opacity:.55;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+body.night .room .floor::before{
+  opacity:.35;
+  background-image:
+    linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px);
+}
+.room .tag{
+  position:absolute;z-index:6;top:8px;left:8px;font-size:11.5px;font-weight:800;
+  padding:4px 9px;border-radius:999px;letter-spacing:-.2px;
+  background:rgba(255,255,255,.9);color:#4A4657;
+  box-shadow:0 2px 6px rgba(90,70,30,.10);
+  transition:background-color .3s,color .3s;
+}
+body.night .room .tag{background:rgba(20,24,36,.72);color:#EDE9F5}
+.room .art{position:absolute;z-index:2;top:10px;right:86px;width:46px;height:auto;opacity:.95}
+.room .win{
+  position:absolute;z-index:1;top:12px;right:12px;width:64px;height:46px;border-radius:8px;
+  background:linear-gradient(180deg,#CDEBFF,#EAF8FF);border:3px solid #FFFDF8;
+  box-shadow:0 3px 10px rgba(90,140,190,.18);overflow:hidden;transition:background .5s;
+}
+.room .win::before,.room .win::after{
+  content:"";position:absolute;background:rgba(255,255,255,.9);border-radius:2px;
+}
+.room .win::before{left:50%;top:0;bottom:0;width:2px;transform:translateX(-1px)}
+.room .win::after{top:50%;left:0;right:0;height:2px;transform:translateY(-1px)}
+body.night .room .win{background:linear-gradient(180deg,#1B2A47,#2D3D62)}
+body.night .room .win::before,body.night .room .win::after{background:rgba(255,255,255,.22)}
+.win .sun{
+  position:absolute;left:9px;top:7px;width:13px;height:13px;border-radius:50%;
+  background:#FFD43B;box-shadow:0 0 10px rgba(255,212,59,.8);
+}
+body.night .win .sun{background:#F4F0DC;box-shadow:0 0 12px rgba(255,255,255,.55)}
+.win .cloud{
+  position:absolute;height:5px;border-radius:4px;background:#fff;opacity:.95;
+  animation:drift 16s linear infinite;
+}
+.win .cloud.c1{width:16px;bottom:9px;left:-16px}
+.win .cloud.c2{width:11px;top:22px;left:-12px;animation-duration:23s;animation-delay:-8s}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(90px)}}
+body.night .win .cloud{opacity:.25}
+
+.furn{
+  position:absolute;z-index:1;bottom:2px;left:50%;transform:translateX(-50%);
+  width:min(94%,300px);height:auto;max-height:92%;pointer-events:none;
+}
+.room .floor .furn.wide{width:min(96%,340px)}
+.hall .furn{width:min(96%,366px)}
+
+/* ============ characters ============ */
+.char{
+  position:absolute;z-index:4;width:66px;
+  transform:translate(calc(-50% + var(--wx,0px)), var(--wy,0px));
+  transition:transform 3.6s cubic-bezier(.42,.02,.58,1);
+  will-change:transform;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.char > svg{display:block;width:100%;height:auto;animation:bob 2.9s ease-in-out infinite;transform-origin:50% 92%}
+.char.walking > svg{animation:step .42s ease-in-out infinite alternate}
+.char.hop > svg{animation:hop .45s ease-out 2}
+.char.big{width:118px}
+.char .bubble{
+  position:absolute;left:50%;bottom:calc(100% - 2px);transform:translate(-50%,6px) scale(.94);
+  opacity:0;transition:opacity .35s ease, transform .35s ease;
+  background:#FFFDF8;color:#3B3A46;font-size:11.5px;font-weight:700;letter-spacing:-.2px;
+  padding:6px 10px;border-radius:13px;white-space:nowrap;
+  box-shadow:0 6px 16px rgba(90,70,30,.16);border:1.5px solid rgba(59,58,70,.07);
+  pointer-events:none;z-index:9;max-width:210px;overflow:hidden;text-overflow:ellipsis;
+}
+.char .bubble::after{
+  content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+  width:10px;height:10px;background:#FFFDF8;border-right:1.5px solid rgba(59,58,70,.07);
+  border-bottom:1.5px solid rgba(59,58,70,.07);rotate:45deg;border-radius:0 0 3px 0;
+}
+.char.speaking .bubble{opacity:1;transform:translate(-50%,0) scale(1)}
+body.night .char .bubble{background:#333A52;color:#F2EEE4;border-color:rgba(255,255,255,.10)}
+body.night .char .bubble::after{background:#333A52;border-color:rgba(255,255,255,.10)}
+@keyframes bob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.015)}}
+@keyframes step{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
+@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-10px) scaleY(1.06)}100%{transform:translateY(0)}}
+
+/* ============ room palettes ============ */
+[data-dept="brief"]{--wall:#E9F7EF;--floor:#D3F0E1}
+[data-dept="memo"]{--wall:#FFF1E8;--floor:#FFE0D1}
+[data-dept="trip"]{--wall:#EFECFF;--floor:#DED6FF}
+[data-dept="report"]{--wall:#E9F3FF;--floor:#D3E7FF}
+[data-dept="lounge"]{--wall:#FFF0F2;--floor:#FFDDE6}
+[data-dept="meeting"]{--wall:#F2F2F8;--floor:#E4E4F0}
+[data-dept="doodle"]{--wall:#FFF7DB;--floor:#FFE9A8}
+body.night [data-dept="brief"]{--wall:#233A31;--floor:#1B2C25}
+body.night [data-dept="memo"]{--wall:#3A2A23;--floor:#2B1F19}
+body.night [data-dept="trip"]{--wall:#2B2742;--floor:#211E33}
+body.night [data-dept="report"]{--wall:#21303F;--floor:#192430}
+body.night [data-dept="lounge"]{--wall:#382A2C;--floor:#2A1F21}
+body.night [data-dept="meeting"]{--wall:#2A2B37;--floor:#1F202A}
+body.night [data-dept="doodle"]{--wall:#3A3323;--floor:#2A2416}
+
+/* ============ hall ============ */
+.hall{grid-area:hall;min-height:392px}
+.hall .wall{height:38%;min-height:96px}
+.hall .win{width:132px;height:78px;top:12px;left:50%;transform:translateX(-50%);right:auto;border-width:4px}
+.hall .win .sun{width:20px;height:20px;left:14px;top:12px}
+.hall .win .cloud.c1{width:26px;bottom:14px}
+.hall .win .cloud.c2{width:18px;top:34px}
+.hall .board{position:absolute;z-index:2;top:32px;left:12px;width:52px;height:auto}
+.hall .lamp-art{position:absolute;z-index:2;top:12px;right:14px;width:40px;height:auto}
+.hall .rug{
+  position:absolute;z-index:0;left:50%;bottom:6%;transform:translateX(-50%);
+  width:74%;height:46%;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(255,255,255,.75),rgba(255,255,255,.25));
+  border:2px dashed rgba(200,150,40,.22);
+}
+body.night .hall .rug{background:radial-gradient(ellipse at center,rgba(255,220,150,.10),rgba(255,220,150,.02));border-color:rgba(255,220,150,.18)}
+.hall .char.big{bottom:24%;left:29% !important}
+.char.behind{z-index:0}
+
+/* night lamps */
+.lampglow{position:absolute;z-index:5;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
+body.night .lampglow{opacity:1}
+.lampglow::before{
+  content:"";position:absolute;left:50%;top:20%;width:230px;height:230px;transform:translate(-50%,-30%);
+  background:radial-gradient(circle,rgba(255,206,110,.42),rgba(255,206,110,0) 66%);
+}
+
+/* ============ panels ============ */
+.panels{display:grid;gap:12px;grid-template-columns:1.06fr .94fr;align-items:start}
+@media (max-width:900px){.panels{grid-template-columns:1fr}}
+.card{
+  background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);
+  padding:16px 16px 18px;box-shadow:var(--shadow);
+  transition:background-color .4s,border-color .4s;
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-head h2{font-size:15.5px;letter-spacing:-.4px;display:flex;align-items:center;gap:7px}
+.card-head .count{
+  font-size:11.5px;font-weight:800;color:var(--ink-2);background:var(--card-2);
+  border:1.5px solid var(--line);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums;
+}
+
+/* todo */
+.todo-form{display:flex;gap:7px;margin-bottom:10px}
+.todo-form input{
+  flex:1;min-width:0;font:inherit;font-size:13.5px;color:var(--ink);
+  padding:11px 13px;border-radius:14px;border:1.5px solid var(--line);
+  background:var(--card-2);outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.todo-form input::placeholder{color:var(--ink-2);opacity:.85}
+.todo-form input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,212,59,.28)}
+.todo-form button{
+  flex:none;padding:0 16px;border-radius:14px;font-weight:800;font-size:13.5px;
+  background:linear-gradient(180deg,#FFDD5C,#FFCE23);color:#4A3B08;
+  box-shadow:0 4px 10px rgba(240,190,28,.35), inset 0 -2px 0 rgba(190,140,0,.18);
+  transition:transform .15s;
+}
+.todo-form button:hover{transform:translateY(-1px)}
+.todo-list{list-style:none;margin:0;padding:0;display:grid;gap:7px;max-height:330px;overflow:auto;scrollbar-width:thin}
+.todo-item{
+  display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:14px;
+  background:var(--card-2);border:1.5px solid var(--line);
+  animation:pop .28s ease;
+}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.todo-item .check{
+  flex:none;width:22px;height:22px;border-radius:8px;border:2px solid #D9D3C4;
+  display:grid;place-items:center;font-size:12px;color:transparent;background:#fff;
+  transition:all .18s;
+}
+body.night .todo-item .check{background:transparent;border-color:#4A5170}
+.todo-item.done .check{background:#7BD8AE;border-color:#7BD8AE;color:#fff}
+.todo-item .txt{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.todo-item.done .txt{text-decoration:line-through;color:var(--ink-2);opacity:.75}
+.todo-item .mini{
+  flex:none;font-size:11px;font-weight:800;color:var(--ink-2);
+  padding:4px 8px;border-radius:9px;border:1.5px solid transparent;transition:all .15s;
+}
+.todo-item .mini:hover{background:rgba(255,212,59,.22);color:var(--ink);border-color:rgba(255,212,59,.55)}
+.todo-item .mini.del:hover{background:rgba(255,120,120,.16);border-color:rgba(255,120,120,.4)}
+.todo-empty{
+  display:grid;place-items:center;gap:4px;padding:26px 10px;text-align:center;
+  color:var(--ink-2);font-size:12.5px;
+}
+.todo-empty .em{font-size:26px;opacity:.9}
+.todo-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;font-size:11.5px;color:var(--ink-2)}
+.todo-foot button{
+  font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:10px;
+  border:1.5px solid var(--line);background:var(--card-2);
+}
+.todo-foot button:hover{border-color:var(--yellow);background:rgba(255,212,59,.16)}
+.todo-foot .hint{margin-left:auto}
+
+/* memo */
+.memo textarea{
+  width:100%;min-height:104px;resize:vertical;font:inherit;font-size:13.5px;line-height:1.6;
+  color:var(--ink);background:var(--card-2);border:1.5px solid var(--line);border-radius:14px;
+  padding:11px 13px;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.memo textarea:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,212,59,.28)}
+.memo-foot{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11.5px;color:var(--ink-2)}
+.memo-foot button{font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card-2)}
+.memo-foot button:hover{border-color:var(--yellow);background:rgba(255,212,59,.16)}
+
+/* dept card */
+.dept-card{min-height:100%;display:flex;flex-direction:column}
+.dept-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.dept-avatar{
+  flex:none;width:62px;height:62px;border-radius:18px;display:grid;place-items:center;
+  background:var(--card-2);border:1.5px solid var(--line);
+}
+.dept-avatar svg{width:44px;height:auto;display:block}
+.dept-top h2{font-size:16px;letter-spacing:-.4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dept-top .role{font-size:11px;font-weight:800;color:#8A6414;background:rgba(255,212,59,.30);padding:2px 8px;border-radius:999px}
+body.night .dept-top .role{color:#FFDE8A;background:rgba(255,212,59,.16)}
+.dept-top p{font-size:12.5px;color:var(--ink-2);margin-top:4px;line-height:1.55}
+.tmpl-title{font-size:11.5px;font-weight:800;color:var(--ink-2);margin:12px 0 7px;letter-spacing:.2px}
+.tmpls{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.tmpls button{
+  width:100%;display:flex;align-items:center;gap:9px;text-align:left;
+  padding:10px 12px;border-radius:14px;background:var(--card-2);border:1.5px solid var(--line);
+  font-size:12.5px;transition:border-color .16s,background-color .16s,transform .16s;
+}
+.tmpls button:hover{border-color:var(--yellow);transform:translateX(2px)}
+.tmpls .q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmpls .cp{flex:none;font-size:10.5px;font-weight:800;color:var(--ink-2);background:rgba(255,212,59,.30);padding:3px 8px;border-radius:8px}
+body.night .tmpls .cp{background:rgba(255,212,59,.16);color:#FFE6A6}
+
+/* footer + toast */
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-2);padding:2px 6px}
+.foot .dot{opacity:.5}
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:#3B3A46;color:#FFF9EC;font-size:13px;font-weight:700;padding:11px 16px;border-radius:14px;
+  box-shadow:0 14px 30px rgba(0,0,0,.24);transition:opacity .28s,transform .28s;z-index:99;max-width:88vw;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:600px){
+  body{padding:12px 10px 34px}
+  .brand h1{font-size:17px}
+  .hud{width:100%}
+  .chip{flex:1;min-width:0}
+  .mode-btn{flex:none}
+  .room{min-height:172px}
+  .hall{min-height:330px}
+  .card{padding:14px;border-radius:18px}
+  .char .bubble{font-size:10.5px;padding:5px 8px}
+  .hall .win{width:104px;height:62px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= top bar ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M54 17H30a10 10 0 0 0-10 10v10a10 10 0 0 0 10 10h24" fill="none" stroke="#3B3A46" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h1>두들 비서실<span class="en">Doodle's Office</span></h1>
+        <p class="tag" id="greeting">사장님, 오늘도 두들이랑 부서 애들 다 출근했어요 🐣</p>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="chip">
+        <b id="clock">--:--:--</b>
+        <small id="today">오늘</small>
+      </div>
+      <div class="chip dday">
+        <b id="dday">D-17</b>
+        <small>삿포로 여행 · 12/15</small>
+      </div>
+      <button class="mode-btn" id="modeBtn" aria-label="낮/밤 모드 바꾸기">
+        <span class="ico" id="modeIcon">🌙</span><span id="modeLabel">밤</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= office ================= -->
+  <section class="office" aria-label="두들 비서실 오피스 맵">
+
+    <!-- 비서실장 두들 -->
+    <article class="room hall" data-dept="doodle" tabindex="0" role="button" aria-label="비서실장 두들의 책상">
+      <div class="wall">
+        <span class="tag">💛 비서실장 두들</span>
+        <div class="win"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
+        <svg class="board" viewBox="0 0 60 46" aria-hidden="true">
+          <rect x="1" y="1" width="58" height="44" rx="5" fill="#DDBB8C" stroke="#C9A472" stroke-width="1.6"/>
+          <rect x="7" y="8" width="15" height="13" rx="2" fill="#FFF3A8" transform="rotate(-4 14 14)"/>
+          <rect x="26" y="7" width="14" height="12" rx="2" fill="#CFF3E4" transform="rotate(3 33 13)"/>
+          <rect x="20" y="24" width="16" height="13" rx="2" fill="#FFD9D9" transform="rotate(-2 28 30)"/>
+          <rect x="40" y="22" width="12" height="12" rx="2" fill="#DCD5FF"/>
+          <circle cx="14" cy="10" r="1.6" fill="#E2574C"/><circle cx="33" cy="9" r="1.6" fill="#E2574C"/>
+          <circle cx="28" cy="26" r="1.6" fill="#E2574C"/><circle cx="46" cy="24" r="1.6" fill="#E2574C"/>
+        </svg>
+        <svg class="lamp-art" viewBox="0 0 40 44" aria-hidden="true">
+          <path d="M20 6v30" stroke="#8A7B63" stroke-width="3" stroke-linecap="round"/>
+          <path d="M8 6h24l-5-8H13z" fill="#FFD43B" opacity=".95"/>
+          <rect x="11" y="36" width="18" height="5" rx="2.5" fill="#8A7B63"/>
+          <circle cx="20" cy="8" r="3" fill="#FFE97A"/>
+        </svg>
+        <div class="lampglow" aria-hidden="true"></div>
+      </div>
+      <div class="floor">
+        <div class="rug" aria-hidden="true"></div>
+        <svg class="furn wide" viewBox="0 0 350 160" aria-hidden="true">
+          <!-- plant -->
+          <path d="M14 116c-6-16 4-30 14-32-2 14-4 24-14 32z" fill="#7FC8A0"/>
+          <path d="M22 118c8-14 22-16 28-12-8 10-16 14-28 12z" fill="#9FDCB8"/>
+          <path d="M12 118h26l-4 24H16z" fill="#E8A87C"/>
+          <ellipse cx="250" cy="150" rx="96" ry="7" fill="rgba(190,150,50,.10)"/>
+          <!-- desk (right) -->
+          <rect x="150" y="110" width="192" height="14" rx="7" fill="#F2D9B0" stroke="#E0C193" stroke-width="1.6"/>
+          <rect x="164" y="124" width="10" height="28" rx="4" fill="#E0C193"/>
+          <rect x="318" y="124" width="10" height="28" rx="4" fill="#E0C193"/>
+          <rect x="216" y="124" width="72" height="8" rx="4" fill="#EFE3CB"/>
+          <!-- laptop -->
+          <path d="M192 60h72a6 6 0 0 1 6 6v42h-84V66a6 6 0 0 1 6-6z" fill="#4A4657"/>
+          <path d="M196 66h64v36h-64z" fill="#DDF0FF"/>
+          <path d="M203 75h32M203 84h46M203 93h24" stroke="#9DC6E8" stroke-width="2.8" stroke-linecap="round"/>
+          <rect x="182" y="106" width="92" height="8" rx="4" fill="#6A6579"/>
+          <!-- mug -->
+          <rect x="292" y="96" width="16" height="14" rx="4" fill="#FF9C9C"/>
+          <path d="M308 100h5a4 4 0 0 1 0 8h-5" fill="none" stroke="#FF9C9C" stroke-width="2.4"/>
+          <path d="M297 90c2-3 0-5 1-7M303 90c2-3 0-5 1-7" stroke="#D7D2C6" stroke-width="1.8" stroke-linecap="round" opacity=".9">
+            <animate attributeName="opacity" values=".2;.9;.2" dur="3.4s" repeatCount="indefinite"/>
+          </path>
+          <!-- papers + nameplate -->
+          <rect x="256" y="98" width="30" height="5" rx="2" fill="#FFFDF8" transform="rotate(-4 271 100)"/>
+          <rect x="258" y="103" width="30" height="5" rx="2" fill="#FFFDF8" transform="rotate(2 273 105)"/>
+          <rect x="156" y="96" width="56" height="13" rx="4" fill="#FFE9A8" stroke="#E7C766" stroke-width="1.4"/>
+          <text x="184" y="105.6" font-size="8.6" font-weight="700" fill="#8A6414" text-anchor="middle" font-family="inherit">두들 · 비서실장</text>
+        </svg>
+        <div class="char big" data-char="doodle" data-range="34" style="left:29%;bottom:24%">
+          <div class="bubble"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 일정·브리핑실 -->
+    <article class="room" data-dept="brief" tabindex="0" role="button" aria-label="일정·브리핑실">
+      <div class="wall">
+        <span class="tag">📅 일정·브리핑실</span>
+        <svg class="art" viewBox="0 0 60 50" aria-hidden="true">
+          <rect x="3" y="8" width="54" height="40" rx="6" fill="#FFFDF8" stroke="#E7DBC4" stroke-width="1.6"/>
+          <rect x="3" y="8" width="54" height="12" rx="6" fill="#FF9C9C"/>
+          <circle cx="13" cy="28" r="2.3" fill="#CFE9DC"/><circle cx="25" cy="28" r="2.3" fill="#CFE9DC"/>
+          <circle cx="37" cy="28" r="2.3" fill="#CFE9DC"/><circle cx="49" cy="28" r="2.3" fill="#CFE9DC"/>
+          <circle cx="13" cy="38" r="2.3" fill="#CFE9DC"/><circle cx="25" cy="38" r="2.3" fill="#CFE9DC"/>
+          <circle cx="37" cy="38" r="2.3" fill="#CFE9DC"/><circle cx="49" cy="38" r="2.3" fill="#CFE9DC"/>
+          <rect x="34" y="33" width="13" height="9" rx="2.5" fill="#FFD43B"/>
+        </svg>
+        <div class="win"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
+      </div>
+      <div class="floor">
+        <svg class="furn" viewBox="0 0 260 150" aria-hidden="true">
+          <rect x="46" y="96" width="170" height="12" rx="6" fill="#F2D9B0" stroke="#E0C193" stroke-width="1.6"/>
+          <rect x="58" y="108" width="8" height="26" rx="3" fill="#E0C193"/>
+          <rect x="196" y="108" width="8" height="26" rx="3" fill="#E0C193"/>
+          <rect x="96" y="52" width="70" height="46" rx="7" fill="#4A4657"/>
+          <rect x="101" y="57" width="60" height="34" rx="4" fill="#EAF7EF"/>
+          <g fill="#B9ECD6"><circle cx="108" cy="65" r="2.2"/><circle cx="118" cy="65" r="2.2"/><circle cx="128" cy="65" r="2.2"/><circle cx="138" cy="65" r="2.2"/><circle cx="148" cy="65" r="2.2"/><circle cx="108" cy="75" r="2.2"/><circle cx="118" cy="75" r="2.2"/><circle cx="128" cy="75" r="2.2"/><circle cx="138" cy="75" r="2.2"/><circle cx="148" cy="75" r="2.2"/></g>
+          <rect x="132" y="80" width="14" height="5" rx="2" fill="#FF8A8A"/>
+          <rect x="126" y="98" width="10" height="6" fill="#4A4657"/>
+          <rect x="176" y="82" width="15" height="14" rx="4" fill="#FFD9CB"/>
+          <path d="M191 86h5a4 4 0 0 1 0 8h-5" fill="none" stroke="#FFD9CB" stroke-width="2.4"/>
+          <rect x="62" y="88" width="28" height="4" rx="2" fill="#FFFDF8" transform="rotate(-5 76 90)"/>
+          <rect x="64" y="92" width="28" height="4" rx="2" fill="#FFFDF8"/>
+        </svg>
+        <div class="char behind" data-char="brie" data-range="18" style="left:31%;bottom:34%">
+          <div class="bubble"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 소통·메모실 -->
+    <article class="room" data-dept="memo" tabindex="0" role="button" aria-label="소통·메모실">
+      <div class="wall">
+        <span class="tag">💬 소통·메모실</span>
+        <svg class="art" viewBox="0 0 60 50" aria-hidden="true">
+          <rect x="2" y="2" width="56" height="46" rx="6" fill="#E6C9A8" fill-opacity=".55" stroke="#D8B287" stroke-width="1.6"/>
+          <rect x="7" y="7" width="14" height="12" rx="2" fill="#FFF3A8" transform="rotate(-4 14 13)"/>
+          <rect x="24" y="6" width="13" height="12" rx="2" fill="#CFF3E4" transform="rotate(3 30 12)"/>
+          <rect x="40" y="9" width="12" height="11" rx="2" fill="#FFD9D9" transform="rotate(-3 46 14)"/>
+          <rect x="10" y="24" width="16" height="13" rx="2" fill="#DCD5FF" transform="rotate(2 18 30)"/>
+          <rect x="31" y="22" width="18" height="15" rx="2" fill="#FFFDF8"/>
+          <path d="M35 28h10M35 32h7" stroke="#C9C2B2" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <div class="win"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
+      </div>
+      <div class="floor">
+        <svg class="furn" viewBox="0 0 260 150" aria-hidden="true">
+          <rect x="50" y="98" width="162" height="12" rx="6" fill="#F2D9B0" stroke="#E0C193" stroke-width="1.6"/>
+          <rect x="62" y="110" width="8" height="24" rx="3" fill="#E0C193"/>
+          <rect x="192" y="110" width="8" height="24" rx="3" fill="#E0C193"/>
+          <!-- laptop back -->
+          <path d="M104 66h54a5 5 0 0 1 5 5v27h-64V71a5 5 0 0 1 5-5z" fill="#6A6579"/>
+          <rect x="96" y="95" width="76" height="6" rx="3" fill="#8A8497"/>
+          <circle cx="131" cy="78" r="5" fill="#FFD9A8"/>
+          <!-- phone -->
+          <rect x="176" y="84" width="16" height="14" rx="4" fill="#4A4657"/>
+          <rect x="179" y="87" width="10" height="8" rx="2" fill="#BFE8FF"/>
+          <!-- speech bubble decor -->
+          <path d="M62 74h30a7 7 0 0 1 7 7v6a7 7 0 0 1-7 7H74l-6 7v-7h-6a7 7 0 0 1-7-7v-6a7 7 0 0 1 7-7z" fill="#FFFDF8" stroke="#EFD9CB" stroke-width="1.6"/>
+          <path d="M66 82h22M66 88h14" stroke="#D9C3B4" stroke-width="2" stroke-linecap="round"/>
+          <!-- sticky stack -->
+          <rect x="196" y="92" width="22" height="6" rx="2" fill="#FFF3A8" transform="rotate(-6 207 95)"/>
+        </svg>
+        <div class="char behind" data-char="momo" data-range="20" style="left:72%;bottom:34%">
+          <div class="bubble"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 여행·쇼핑실 -->
+    <article class="room" data-dept="trip" tabindex="0" role="button" aria-label="여행·쇼핑실">
+      <div class="wall">
+        <span class="tag">✈️ 여행·쇼핑실</span>
+        <svg class="art" viewBox="0 0 60 50" aria-hidden="true">
+          <rect x="4" y="6" width="52" height="38" rx="6" fill="#3B3A46" opacity=".14"/>
+          <rect x="4" y="6" width="52" height="38" rx="6" fill="#FFFDF8" stroke="#E7DBC4" stroke-width="1.6"/>
+          <path d="M10 18h22M10 26h16M10 34h20" stroke="#C9C2B2" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M44 14l8 4-8 4 2-4z" fill="#A9C8FF"/>
+          <circle cx="42" cy="30" r="6" fill="#CFE9DC"/>
+          <path d="M38 32c3-2 7-2 10 0" stroke="#8ED3B2" stroke-width="1.8" fill="none"/>
+        </svg>
+        <div class="win"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
+      </div>
+      <div class="floor">
+        <svg class="furn" viewBox="0 0 260 150" aria-hidden="true">
+          <!-- suitcase -->
+          <rect x="26" y="92" width="52" height="42" rx="8" fill="#B9A6FF" stroke="#9C86F0" stroke-width="1.6"/>
+          <rect x="40" y="82" width="24" height="12" rx="6" fill="none" stroke="#9C86F0" stroke-width="3"/>
+          <rect x="26" y="106" width="52" height="5" fill="#9C86F0" opacity=".55"/>
+          <circle cx="38" cy="128" r="4" fill="#6A5BC4"/><circle cx="66" cy="128" r="4" fill="#6A5BC4"/>
+          <rect x="46" y="112" width="12" height="8" rx="3" fill="#FFFDF8" opacity=".85"/>
+          <!-- globe -->
+          <circle cx="124" cy="102" r="24" fill="#BFE8FF" stroke="#8FC7EA" stroke-width="1.6"/>
+          <path d="M104 96c10 6 26 2 38-2M110 114c8-4 20-4 30 0" stroke="#8ED3B2" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M124 78v48" stroke="#8FC7EA" stroke-width="1.4" opacity=".6"/>
+          <path d="M112 132h24l-4 10h-16z" fill="#E0C193"/>
+          <!-- bags -->
+          <path d="M176 104h34l-4 30h-26z" fill="#FFC7D6"/>
+          <path d="M186 104v-6a7 7 0 0 1 14 0v6" fill="none" stroke="#E89CB0" stroke-width="2.6"/>
+          <rect x="192" y="112" width="4" height="14" fill="#FFFDF8" opacity=".7"/>
+          <!-- passport -->
+          <rect x="216" y="118" width="26" height="16" rx="3" fill="#5B8FD6" transform="rotate(-6 229 126)"/>
+          <circle cx="229" cy="126" r="4" fill="#DCEBFF" opacity=".8"/>
+        </svg>
+        <div class="char" data-char="ruru" data-range="20" style="left:58%;bottom:29%">
+          <div class="bubble"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 리포트·자료실 -->
+    <article class="room" data-dept="report" tabindex="0" role="button" aria-label="리포트·자료실">
+      <div class="wall">
+        <span class="tag">📊 리포트·자료실</span>
+        <svg class="art" viewBox="0 0 60 50" aria-hidden="true">
+          <rect x="3" y="6" width="54" height="40" rx="5" fill="#FFFDF8" stroke="#E7DBC4" stroke-width="1.6"/>
+          <rect x="11" y="30" width="7" height="11" rx="2" fill="#A6D4FF"/>
+          <rect x="21" y="24" width="7" height="17" rx="2" fill="#8ED3B2"/>
+          <rect x="31" y="16" width="7" height="25" rx="2" fill="#FFD43B"/>
+          <rect x="41" y="26" width="7" height="15" rx="2" fill="#FFC7D6"/>
+          <path d="M9 14h18" stroke="#C9C2B2" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="win"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
+      </div>
+      <div class="floor">
+        <svg class="furn" viewBox="0 0 260 150" aria-hidden="true">
+          <!-- shelf -->
+          <rect x="182" y="34" width="56" height="102" rx="5" fill="#E8D3B0" stroke="#D8BE94" stroke-width="1.6"/>
+          <rect x="186" y="48" width="48" height="4" fill="#D8BE94"/>
+          <rect x="186" y="84" width="48" height="4" fill="#D8BE94"/>
+          <rect x="186" y="120" width="48" height="4" fill="#D8BE94"/>
+          <rect x="190" y="36" width="6" height="12" fill="#FF9C9C"/><rect x="198" y="34" width="6" height="14" fill="#A6D4FF"/>
+          <rect x="206" y="37" width="6" height="11" fill="#8ED3B2"/><rect x="214" y="35" width="6" height="13" fill="#FFD43B"/>
+          <rect x="190" y="72" width="6" height="12" fill="#DCD5FF"/><rect x="198" y="70" width="6" height="14" fill="#FFC7D6"/>
+          <rect x="206" y="74" width="6" height="10" fill="#A6D4FF"/><rect x="190" y="108" width="10" height="12" fill="#E8A87C"/>
+          <!-- desk + monitors -->
+          <rect x="34" y="100" width="140" height="12" rx="6" fill="#F2D9B0" stroke="#E0C193" stroke-width="1.6"/>
+          <rect x="46" y="112" width="8" height="22" rx="3" fill="#E0C193"/>
+          <rect x="156" y="112" width="8" height="22" rx="3" fill="#E0C193"/>
+          <rect x="48" y="58" width="52" height="38" rx="6" fill="#4A4657"/>
+          <rect x="52" y="62" width="44" height="30" rx="3" fill="#DDF0FF"/>
+          <path d="M58 84l8-10 7 7 6-9 9 12z" fill="#A6D4FF"/>
+          <rect x="106" y="62" width="52" height="34" rx="6" fill="#4A4657"/>
+          <rect x="110" y="66" width="44" height="26" rx="3" fill="#EAF7EF"/>
+          <path d="M115 86h8M127 86h10M141 86h9" stroke="#8ED3B2" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <div class="char behind" data-char="popo" data-range="18" style="left:27%;bottom:34%">
+          <div class="bubble"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 휴게실 -->
+    <article class="room" data-dept="lounge" tabindex="0" role="button" aria-label="휴게실">
+      <div class="wall">
+        <span class="tag">☕ 휴게실</span>
+        <svg class="art" viewBox="0 0 60 50" aria-hidden="true">
+          <rect x="6" y="10" width="46" height="34" rx="4" fill="#FFFDF8" stroke="#E7DBC4" stroke-width="1.6"/>
+          <path d="M14 34c4-8 8-11 10-11s6 3 10 11z" fill="#9FDCB8"/>
+          <circle cx="38" cy="22" r="6" fill="#FFD43B"/>
+          <path d="M12 40h34" stroke="#D9C3B4" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="win"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
+      </div>
+      <div class="floor">
+        <svg class="furn wide" viewBox="0 0 300 150" aria-hidden="true">
+          <!-- sofa -->
+          <rect x="42" y="86" width="116" height="34" rx="12" fill="#FFB6C9"/>
+          <rect x="38" y="76" width="20" height="44" rx="10" fill="#FFC7D6"/>
+          <rect x="142" y="76" width="20" height="44" rx="10" fill="#FFC7D6"/>
+          <rect x="54" y="92" width="44" height="24" rx="9" fill="#FFD3DF"/>
+          <rect x="102" y="92" width="44" height="24" rx="9" fill="#FFD3DF"/>
+          <rect x="48" y="118" width="8" height="10" rx="3" fill="#D89AA9"/>
+          <rect x="144" y="118" width="8" height="10" rx="3" fill="#D89AA9"/>
+          <!-- coffee table -->
+          <rect x="174" y="104" width="62" height="9" rx="4" fill="#F2D9B0" stroke="#E0C193" stroke-width="1.4"/>
+          <rect x="180" y="113" width="6" height="14" rx="2" fill="#E0C193"/>
+          <rect x="224" y="113" width="6" height="14" rx="2" fill="#E0C193"/>
+          <rect x="200" y="94" width="14" height="11" rx="3" fill="#8ED3B2"/>
+          <path d="M204 88c2-3 0-5 1-7M209 88c2-3 0-5 1-7" stroke="#D7D2C6" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- coffee machine -->
+          <rect x="240" y="78" width="34" height="38" rx="6" fill="#5B6B7C"/>
+          <rect x="245" y="84" width="24" height="13" rx="3" fill="#BFE8FF"/>
+          <rect x="252" y="100" width="10" height="8" rx="2" fill="#FFFDF8"/>
+          <circle cx="257" cy="112" r="3" fill="#FFD43B"/>
+          <!-- plant -->
+          <path d="M22 74c-4-14 6-24 14-26-2 12-6 20-14 26z" fill="#7FC8A0"/>
+          <path d="M30 76c8-12 20-14 26-10-8 8-16 12-26 10z" fill="#9FDCB8"/>
+          <path d="M20 78h24l-3 20H23z" fill="#E8A87C"/>
+        </svg>
+        <div class="char" data-char="nyang" data-range="14" style="left:44%;bottom:45%">
+          <div class="bubble"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 회의실 -->
+    <article class="room" data-dept="meeting" tabindex="0" role="button" aria-label="회의실">
+      <div class="wall">
+        <span class="tag">💡 회의실</span>
+        <svg class="art" viewBox="0 0 60 50" aria-hidden="true">
+          <rect x="2" y="6" width="56" height="38" rx="4" fill="#FFFDF8" stroke="#DDD9E4" stroke-width="1.8"/>
+          <path d="M10 24c4-6 8-6 12 0s8 6 12 0 8-6 12 0" stroke="#A6D4FF" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M10 33h18M10 39h30" stroke="#E0DCE8" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="38" y="11" width="12" height="8" rx="2" fill="#FFD43B"/>
+        </svg>
+        <div class="win"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
+      </div>
+      <div class="floor">
+        <svg class="furn wide" viewBox="0 0 300 150" aria-hidden="true">
+          <ellipse cx="150" cy="100" rx="86" ry="18" fill="#E4D6BC"/>
+          <rect x="64" y="94" width="172" height="12" rx="6" fill="#F2D9B0" stroke="#E0C193" stroke-width="1.6"/>
+          <rect x="96" y="106" width="9" height="22" rx="3" fill="#E0C193"/>
+          <rect x="196" y="106" width="9" height="22" rx="3" fill="#E0C193"/>
+          <rect x="104" y="70" width="40" height="24" rx="4" fill="#4A4657"/>
+          <rect x="108" y="74" width="32" height="16" rx="2" fill="#EAF7EF"/>
+          <g fill="#FFFDF8" stroke="#E0DCE8" stroke-width="1.4">
+            <rect x="158" y="74" width="12" height="9" rx="2"/>
+            <rect x="176" y="74" width="12" height="9" rx="2"/>
+            <rect x="194" y="74" width="12" height="9" rx="2"/>
+          </g>
+          <g fill="#DCD5FF">
+            <rect x="52" y="82" width="26" height="10" rx="5"/><rect x="222" y="82" width="26" height="10" rx="5"/>
+            <rect x="128" y="118" width="26" height="10" rx="5"/><rect x="168" y="118" width="26" height="10" rx="5"/>
+          </g>
+          <g fill="#C7BFF0">
+            <rect x="56" y="92" width="5" height="10"/><rect x="69" y="92" width="5" height="10"/>
+            <rect x="226" y="92" width="5" height="10"/><rect x="239" y="92" width="5" height="10"/>
+            <rect x="132" y="128" width="5" height="10"/><rect x="145" y="128" width="5" height="10"/>
+            <rect x="172" y="128" width="5" height="10"/><rect x="185" y="128" width="5" height="10"/>
+          </g>
+          <circle cx="254" cy="52" r="12" fill="#FFE9A8"/>
+          <path d="M254 40v-6" stroke="#E7C766" stroke-width="3"/>
+        </svg>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- ================= panels ================= -->
+  <section class="panels">
+
+    <!-- 할 일 -->
+    <section class="card todo">
+      <div class="card-head">
+        <h2>🗒️ 두들한테 시킬 일</h2>
+        <span class="count" id="todoCount">0 / 0</span>
+      </div>
+      <form class="todo-form" id="todoForm" autocomplete="off">
+        <input id="todoInput" maxlength="90" placeholder="예: 내일 일정 정리해줘" aria-label="할 일 입력">
+        <button type="submit">추가</button>
+      </form>
+      <ul class="todo-list" id="todoList"></ul>
+      <div class="todo-foot">
+        <button type="button" id="copyAll">전부 복사</button>
+        <button type="button" id="clearDone">완료 삭제</button>
+        <span class="hint">복사 → 피클 채팅에 붙여넣기</span>
+      </div>
+    </section>
+
+    <!-- 부서 안내 -->
+    <section class="card dept-card" id="deptCard" aria-live="polite"></section>
+
+    <!-- 메모 -->
+    <section class="card memo">
+      <div class="card-head">
+        <h2>📝 두들 메모장</h2>
+        <span class="count" id="memoState">자동 저장</span>
+      </div>
+      <textarea id="memo" placeholder="생각나는 거 아무거나 적어두세요.&#10;이 브라우저에만 저장되고 서버로는 안 가요."></textarea>
+      <div class="memo-foot">
+        <button type="button" id="copyMemo">메모 복사</button>
+        <span>브라우저에만 저장돼요</span>
+      </div>
+    </section>
+
+  </section>
+
+  <footer class="foot">
+    <span>두들 비서실 · 모든 기록은 이 브라우저(localStorage)에만 저장돼요.</span>
+    <span class="dot">·</span>
+    <span id="visitLine">오늘도 좋은 하루 🐣</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  const $  = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const KST = "Asia/Seoul";
+  const TRIP = "2026-12-15";
+
+  /* ---------------- characters ---------------- */
+  function mini(color, accessor){
+    const acc = {
+      antenna: `<path d="M32 17V9" stroke="#3B3A46" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="32" cy="6.4" r="3.2" fill="#FFD43B" stroke="#3B3A46" stroke-width="1.2"/>`,
+      ears:    `<path d="M18.5 23 15 8.5 27 16.5z" fill="${color}" stroke="rgba(0,0,0,.10)" stroke-width="1.6"/>
+                <path d="M45.5 23 49 8.5 37 16.5z" fill="${color}" stroke="rgba(0,0,0,.10)" stroke-width="1.6"/>`,
+      plane:   `<path d="M41 15 57 7.5 50.5 21.5 45 16.5z" fill="#FFFDF8" stroke="#3B3A46" stroke-width="1.4" stroke-linejoin="round"/>`,
+      glasses: `<g fill="none" stroke="#3B3A46" stroke-width="1.8" opacity=".85">
+                  <circle cx="24" cy="40" r="6.2"/><circle cx="40" cy="40" r="6.2"/><path d="M30.2 40h3.6"/>
+                </g>`
+    }[accessor] || "";
+    return `
+    <svg viewBox="0 0 64 72" role="img" aria-hidden="true">
+      <ellipse cx="32" cy="66" rx="15" ry="3.6" fill="rgba(0,0,0,.10)"/>
+      ${acc}
+      <path d="M13 33c0-10 8.5-17 19-17s19 7 19 17v21c0 6.5-4.5 10-11 10H24c-6.5 0-11-3.5-11-10z" fill="${color}" stroke="rgba(0,0,0,.09)" stroke-width="1.6"/>
+      <path d="M20 22c3-4 9-6 12-6" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".45" fill="none"/>
+      <g class="eyes">
+        <circle cx="24" cy="40" r="3.3" fill="#3B3A46"/>
+        <circle cx="40" cy="40" r="3.3" fill="#3B3A46"/>
+      </g>
+      <ellipse cx="17.5" cy="47" rx="3.4" ry="2.2" fill="#FF9DB1" opacity=".5"/>
+      <ellipse cx="46.5" cy="47" rx="3.4" ry="2.2" fill="#FF9DB1" opacity=".5"/>
+      <path d="M28.5 47q3.5 3.4 7 0" stroke="#3B3A46" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="20" cy="63" rx="5" ry="2.6" fill="rgba(0,0,0,.08)"/>
+      <ellipse cx="44" cy="63" rx="5" ry="2.6" fill="rgba(0,0,0,.08)"/>
+    </svg>`;
+  }
+
+  function cat(){
+    return `
+    <svg viewBox="0 0 64 72" role="img" aria-hidden="true">
+      <ellipse cx="32" cy="65" rx="17" ry="4" fill="rgba(0,0,0,.10)"/>
+      <path d="M14 34c0-10 8-17 18-17s18 7 18 17v22c0 6-5 9-11 9H25c-6 0-11-3-11-9z" fill="#FFC7D6" stroke="rgba(0,0,0,.09)" stroke-width="1.6"/>
+      <path d="M17 24 14 11l12 7z" fill="#FFC7D6" stroke="rgba(0,0,0,.09)" stroke-width="1.6"/>
+      <path d="M47 24 50 11 38 18z" fill="#FFC7D6" stroke="rgba(0,0,0,.09)" stroke-width="1.6"/>
+      <path d="M22 42q3 3 6 0M36 42q3 3 6 0" stroke="#3B3A46" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M29 50q3 2.4 6 0" stroke="#3B3A46" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="17" cy="48" rx="3.4" ry="2.2" fill="#FF9DB1" opacity=".55"/>
+      <ellipse cx="47" cy="48" rx="3.4" ry="2.2" fill="#FF9DB1" opacity=".55"/>
+      <text x="48" y="26" font-size="9" font-weight="700" fill="#B08A96" font-family="inherit">z</text>
+      <text x="54" y="18" font-size="7" font-weight="700" fill="#B08A96" font-family="inherit">z</text>
+    </svg>`;
+  }
+
+  function doodle(){
+    return `
+    <svg viewBox="0 0 140 126" role="img" aria-hidden="true">
+      <ellipse cx="74" cy="112" rx="34" ry="7" fill="rgba(0,0,0,.10)"/>
+      <path d="M114 28H62a20 20 0 0 0-20 20v34a20 20 0 0 0 20 20h52"
+            fill="none" stroke="#E8B81F" stroke-width="30" stroke-linecap="round"/>
+      <path d="M114 28H62a20 20 0 0 0-20 20v34a20 20 0 0 0 20 20h52"
+            fill="none" stroke="#FFD43B" stroke-width="24" stroke-linecap="round"/>
+      <path d="M64 22c-10 1-18 9-20 18" fill="none" stroke="#FFE884" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+      <g class="eyes">
+        <ellipse cx="74" cy="56" rx="4.4" ry="5.6" fill="#3B3A46"/>
+        <ellipse cx="96" cy="56" rx="4.4" ry="5.6" fill="#3B3A46"/>
+        <circle cx="75.4" cy="54" r="1.5" fill="#FFFDF8"/>
+        <circle cx="97.4" cy="54" r="1.5" fill="#FFFDF8"/>
+      </g>
+      <ellipse cx="58" cy="66" rx="5" ry="3.2" fill="#FF9DB1" opacity=".55"/>
+      <ellipse cx="112" cy="66" rx="5" ry="3.2" fill="#FF9DB1" opacity=".55"/>
+      <path d="M77 66q6.5 5 13 0" stroke="#3B3A46" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="68" cy="108" rx="11" ry="4.6" fill="#E8B81F"/>
+      <ellipse cx="102" cy="108" rx="11" ry="4.6" fill="#E8B81F"/>
+    </svg>`;
+  }
+
+  const CHARS = {
+    doodle: doodle(),
+    brie:   mini("#8FE3C0", "antenna"),
+    momo:   mini("#FFC0A8", "ears"),
+    ruru:   mini("#C9BDFF", "plane"),
+    popo:   mini("#A6D4FF", "glasses"),
+    nyang:  cat()
+  };
+
+  /* ---------------- content ---------------- */
+  const DEPTS = {
+    doodle: {
+      name: "두들", role: "비서실장", color: "#FFD43B",
+      desc: "사장님 옆에서 일정·여행·자료까지 다 챙기는 만능 비서. 부서 애들한테 일을 나눠 맡기고 마지막에 한 번에 보고해요.",
+      lines: ["오늘도 출근 완료! 🐣", "뭐든 시켜만 주세요!", "11시 브리핑 준비 중!", "삿포로 D-day 체크!", "할 일 적어두면 제가 챙겨요"],
+      templates: ["@두들 오늘 할 일 정리해줘", "@두들 내일 브리핑 준비해줘", "@두들 이번 주 챙길 거 알려줘"]
+    },
+    brief: {
+      name: "브리", role: "일정·브리핑 담당", color: "#8FE3C0",
+      desc: "캘린더 파수꾼. 오늘 일정을 훑고, 아침 브리핑과 약속 알림을 준비해요.",
+      lines: ["11시 브리핑 준비 중!", "오늘 일정 정리 완료!", "내일 약속도 챙겨둘게요"],
+      templates: ["@두들 오늘 일정 정리해서 알려줘", "@두들 이번 주 캘린더 한눈에 보여줘", "@두들 내일 브리핑 미리 준비해줘"]
+    },
+    memo: {
+      name: "모모", role: "소통·메모 담당", color: "#FFC0A8",
+      desc: "말랑한 소통 담당. 하고 싶은 말을 정리하고, 답장 초안과 메모를 붙여둬요.",
+      lines: ["메모 붙이는 중!", "답장 초안 만들었어요!", "전달할 말 정리 완료!"],
+      templates: ["@두들 이 내용 메모해서 정리해줘", "@두들 답장 초안 써줘", "@두들 잊지 말아야 할 거 정리해줘"]
+    },
+    trip: {
+      name: "루루", role: "여행·쇼핑 담당", color: "#C9BDFF",
+      desc: "캐리어 끌고 다니는 여행 담당. D-day와 짐 목록, 동선, 살 것 목록을 챙겨요.",
+      lines: ["삿포로 D-day 체크!", "짐 목록 만들었어요!", "동선 다시 짜는 중!"],
+      templates: ["@두들 여행 D-day 체크해줘", "@두들 여행 짐 목록 만들어줘", "@두들 여행 동선 짜줘"]
+    },
+    report: {
+      name: "포포", role: "리포트·자료 담당", color: "#A6D4FF",
+      desc: "문서와 숫자를 다루는 자료 담당. 리포트 정리, 요약, PDF 출력을 맡아요.",
+      lines: ["문서 정리 끝!", "리포트 PDF 뽑는 중!", "숫자 맞춰보는 중!"],
+      templates: ["@두들 이번 주 리포트 정리해줘", "@두들 이 문서 PDF로 뽑아줘", "@두들 자료 조사해서 요약해줘"]
+    },
+    lounge: {
+      name: "냥이", role: "휴게실 관리(수면)", color: "#FFC7D6",
+      desc: "쉬는 시간 담당. 커피 한 잔 마시고 5분만 눈 붙이게 해줘요. 일은 두들이 알아서 해요.",
+      lines: ["쿨쿨… ☕", "5분만 더…", "커피 한 잔 하실래요?"],
+      templates: ["@두들 잠깐 쉬고 다시 하자", "@두들 오늘 스케줄 가볍게 조정해줘", "@두들 커피 타임 알려줘"]
+    },
+    meeting: {
+      name: "회의실", role: "회의·아이디어", color: "#DCD5FF",
+      desc: "아이디어 회의 공간. 회의 자료와 안건을 미리 준비해 두면 좋아요.",
+      lines: ["회의는 3시에!", "화이트보드 정리 완료!", "안건 3개 준비됨"],
+      templates: ["@두들 회의 자료 준비해줘", "@두들 회의 안건 정리해줘", "@두들 회의록 요약해줘"]
+    }
+  };
+
+  /* ---------------- init characters ---------------- */
+  $$(".char").forEach(el => {
+    const key = el.dataset.char;
+    if (!CHARS[key]) return;
+    el.insertAdjacentHTML("afterbegin", CHARS[key]);
+  });
+
+  /* ---------------- clock & d-day ---------------- */
+  const clockEl = $("#clock"), todayEl = $("#today"), ddayEl = $("#dday");
+  const WEEK = ["일","월","화","수","목","금","토"];
+
+  function kstParts(){
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: KST, hour: "2-digit", minute: "2-digit", second: "2-digit",
+      year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour12: false
+    }).formatToParts(new Date());
+    const o = {};
+    fmt.forEach(p => o[p.type] = p.value);
+    return o;
+  }
+  function kstDateOnly(){
+    const s = new Intl.DateTimeFormat("en-CA", { timeZone: KST, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    return new Date(s + "T00:00:00+09:00");
+  }
+  function tick(){
+    const p = kstParts();
+    if (clockEl) clockEl.textContent = `${p.hour}:${p.minute}:${p.second}`;
+    if (todayEl) todayEl.textContent = `${Number(p.month)}월 ${Number(p.day)}일 (${p.weekday})`;
+    const target = new Date(TRIP + "T00:00:00+09:00");
+    const diff = Math.round((target - kstDateOnly()) / 86400000);
+    if (ddayEl) {
+      if (diff > 0) { ddayEl.textContent = "D-" + diff; }
+      else if (diff === 0) { ddayEl.textContent = "D-DAY"; }
+      else if (diff >= -4) { ddayEl.textContent = "여행 중!"; }
+      else { ddayEl.textContent = "다녀옴 ✈️"; }
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------------- day / night ---------------- */
+  const modeBtn = $("#modeBtn"), modeIcon = $("#modeIcon"), modeLabel = $("#modeLabel");
+  function applyMode(mode){
+    const night = mode === "night";
+    document.body.classList.toggle("night", night);
+    modeIcon.textContent = night ? "☀️" : "🌙";
+    modeLabel.textContent = night ? "낮" : "밤";
+    $("#greeting").textContent = night
+      ? "사장님, 밤에도 두들은 안 자고 대기 중이에요 🌙"
+      : "사장님, 오늘도 두들이랑 부서 애들 다 출근했어요 🐣";
+    $("#visitLine").textContent = night ? "늦게까지 수고했어요 🌙" : "오늘도 좋은 하루 🐣";
+  }
+  let savedMode = null;
+  try { savedMode = localStorage.getItem("doodle.mode"); } catch(e) {}
+  applyMode(savedMode === "night" ? "night" : "day");
+  modeBtn.addEventListener("click", () => {
+    const next = document.body.classList.contains("night") ? "day" : "night";
+    applyMode(next);
+    try { localStorage.setItem("doodle.mode", next); } catch(e) {}
+    toast(next === "night" ? "밤 오피스로 바꿨어요 🌙" : "낮 오피스로 바꿨어요 ☀️");
+  });
+
+  /* ---------------- speech bubbles ---------------- */
+  function speak(el, text, ms = 4200){
+    const b = el.querySelector(".bubble");
+    if (!b) return;
+    b.textContent = text;
+    el.classList.add("speaking");
+    clearTimeout(el._bt);
+    el._bt = setTimeout(() => el.classList.remove("speaking"), ms);
+  }
+  const charEls = $$(".char");
+  charEls.forEach((el, i) => {
+    const dept = DEPTS[el.dataset.char];
+    if (!dept) return;
+    let idx = 0;
+    setTimeout(() => speak(el, dept.lines[0]), 700 + i * 800);
+    setInterval(() => {
+      idx = (idx + 1) % dept.lines.length;
+      if (!el.classList.contains("walking")) speak(el, dept.lines[idx]);
+    }, 7600 + i * 1450);
+  });
+
+  /* ---------------- wandering ---------------- */
+  charEls.forEach((el, i) => {
+    const range = Number(el.dataset.range || 20);
+    function schedule(){
+      setTimeout(() => {
+        if (!document.hidden) wander(el, range);
+        schedule();
+      }, 9000 + Math.random() * 9000 + i * 700);
+    }
+    schedule();
+  });
+  function wander(el, range){
+    const dx = (Math.random() * 2 - 1) * range;
+    const dy = (Math.random() * 2 - 1) * range * 0.4;
+    el.classList.add("walking");
+    el.style.setProperty("--wx", dx.toFixed(1) + "px");
+    el.style.setProperty("--wy", dy.toFixed(1) + "px");
+    setTimeout(() => {
+      el.style.setProperty("--wx", "0px");
+      el.style.setProperty("--wy", "0px");
+      setTimeout(() => el.classList.remove("walking"), 3600);
+    }, 3600 + 1200 + Math.random() * 2200);
+  }
+
+  /* ---------------- dept panel ---------------- */
+  const deptCard = $("#deptCard");
+  let current = "doodle";
+
+  function renderDept(key){
+    const d = DEPTS[key];
+    if (!d) return;
+    current = key;
+    const iconChar = ["meeting"].includes(key) ? "📋" : "";
+    deptCard.innerHTML = `
+      <div class="dept-top">
+        <div class="dept-avatar">${iconChar || (CHARS[key] || "")}</div>
+        <div>
+          <h2>${d.name}<span class="role">${d.role}</span></h2>
+          <p>${d.desc}</p>
+        </div>
+      </div>
+      <div class="tmpl-title">이런 요청을 복사해서 보내보세요</div>
+      <ul class="tmpls">
+        ${d.templates.map(t => `
+          <li>
+            <button type="button" data-copy="${t.replace(/"/g, "&quot;")}">
+              <span class="q">${t}</span><span class="cp">복사</span>
+            </button>
+          </li>`).join("")}
+      </ul>`;
+    $$(".room").forEach(r => r.classList.toggle("active", r.dataset.dept === key));
+  }
+
+  function selectRoom(key, scroll){
+    renderDept(key);
+    if (scroll && window.innerWidth <= 900) {
+      deptCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  $$(".room").forEach(room => {
+    const key = room.dataset.dept;
+    room.addEventListener("click", () => selectRoom(key, true));
+    room.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectRoom(key, true); }
+    });
+  });
+  $$(".char").forEach(el => {
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      const key = el.dataset.char;
+      const d = DEPTS[key];
+      el.classList.remove("hop");
+      void el.offsetWidth;
+      el.classList.add("hop");
+      setTimeout(() => el.classList.remove("hop"), 1000);
+      if (d) speak(el, d.lines[Math.floor(Math.random() * d.lines.length)]);
+      selectRoom(key, true);
+    });
+  });
+  renderDept("doodle");
+
+  /* ---------------- toast & clipboard ---------------- */
+  const toastEl = $("#toast");
+  let toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+  }
+  async function copyText(text){
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch(e) {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch(e) { return false; }
+  }
+  document.addEventListener("click", async e => {
+    const btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    const ok = await copyText(btn.dataset.copy);
+    toast(ok ? "복사했어요! 피클 채팅에 붙여넣기만 하면 돼요 ✨" : "복사가 안 됐어요. 길게 눌러 직접 복사해 주세요.");
+  });
+
+  /* ---------------- todos ---------------- */
+  const TODO_KEY = "doodle.todos.v1";
+  const listEl = $("#todoList"), formEl = $("#todoForm"), inputEl = $("#todoInput"), countEl = $("#todoCount");
+  let todos = [];
+  try { todos = JSON.parse(localStorage.getItem(TODO_KEY) || "[]"); } catch(e) { todos = []; }
+  if (!Array.isArray(todos)) todos = [];
+
+  function saveTodos(){
+    try { localStorage.setItem(TODO_KEY, JSON.stringify(todos)); } catch(e) {}
+  }
+  function renderTodos(){
+    const done = todos.filter(t => t.done).length;
+    countEl.textContent = `${done} / ${todos.length}`;
+    if (!todos.length) {
+      listEl.innerHTML = `<li class="todo-empty"><span class="em">🐣</span><span>아직 시킨 일이 없어요. 두들이 놀고 있어요!</span></li>`;
+      return;
+    }
+    listEl.innerHTML = todos.map(t => `
+      <li class="todo-item ${t.done ? "done" : ""}" data-id="${t.id}">
+        <button class="check" type="button" aria-label="${t.done ? "완료 취소" : "완료"}">✓</button>
+        <span class="txt" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</span>
+        <button class="mini" type="button" data-copy="${escapeHtml(requestText(t.text))}" title="요청 문구 복사">복사</button>
+        <button class="mini del" type="button" aria-label="삭제">✕</button>
+      </li>`).join("");
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function requestText(text){
+    return /^@/.test(text.trim()) ? text.trim() : "@두들 " + text.trim();
+  }
+  function addTodo(text){
+    text = text.trim();
+    if (!text) return;
+    todos.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, done: false });
+    saveTodos(); renderTodos();
+  }
+  formEl.addEventListener("submit", e => {
+    e.preventDefault();
+    addTodo(inputEl.value);
+    inputEl.value = "";
+    inputEl.focus();
+  });
+  listEl.addEventListener("click", e => {
+    const item = e.target.closest(".todo-item");
+    if (!item) return;
+    const id = item.dataset.id;
+    const t = todos.find(x => x.id === id);
+    if (!t) return;
+    if (e.target.closest(".del")) {
+      todos = todos.filter(x => x.id !== id);
+      saveTodos(); renderTodos();
+      return;
+    }
+    if (e.target.closest(".check") || e.target.closest(".txt")) {
+      t.done = !t.done;
+      saveTodos(); renderTodos();
+    }
+  });
+  $("#copyAll").addEventListener("click", async () => {
+    const pending = todos.filter(t => !t.done);
+    if (!pending.length) { toast("복사할 일이 없어요 🌿"); return; }
+    const text = pending.map(t => requestText(t.text)).join("\n");
+    const ok = await copyText(text);
+    toast(ok ? `${pending.length}개 요청을 복사했어요 ✨` : "복사가 안 됐어요. 직접 복사해 주세요.");
+  });
+  $("#clearDone").addEventListener("click", () => {
+    const before = todos.length;
+    todos = todos.filter(t => !t.done);
+    saveTodos(); renderTodos();
+    toast(before === todos.length ? "완료한 일이 없어요" : "완료한 일을 지웠어요 🧹");
+  });
+  renderTodos();
+
+  /* ---------------- memo ---------------- */
+  const MEMO_KEY = "doodle.memo.v1";
+  const memoEl = $("#memo"), memoState = $("#memoState");
+  try { memoEl.value = localStorage.getItem(MEMO_KEY) || ""; } catch(e) {}
+  let memoTimer;
+  memoEl.addEventListener("input", () => {
+    memoState.textContent = "저장 중…";
+    clearTimeout(memoTimer);
+    memoTimer = setTimeout(() => {
+      try { localStorage.setItem(MEMO_KEY, memoEl.value); } catch(e) {}
+      memoState.textContent = "저장됨 ✓";
+    }, 420);
+  });
+  $("#copyMemo").addEventListener("click", async () => {
+    const text = memoEl.value.trim();
+    if (!text) { toast("메모가 비어 있어요 ✏️"); return; }
+    const ok = await copyText(text);
+    toast(ok ? "메모를 복사했어요 ✨" : "복사가 안 됐어요.");
+  });
+
+  /* ---------------- pause when hidden ---------------- */
+  document.addEventListener("visibilitychange", () => {
+    document.body.classList.toggle("paused", document.hidden);
+  });
+})();
+</script>
+</body>
+</html>
