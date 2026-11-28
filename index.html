@@ -1911,7 +1911,12 @@ function boot(){
   // count badges
   updateZoneCounts();
 }
-boot();
+try{ boot(); }catch(e){
+  window.__bootErr = e;
+  const el = document.getElementById('statusLine');
+  if(el) el.textContent = 'ERR: ' + (e && e.message ? e.message : e);
+  console.error(e);
+}
 })();
 </script>
 </body>
