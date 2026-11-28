@@ -491,12 +491,12 @@ body.night .now-card:hover .enter{background:#EDEFF1;color:#15171A}
 
 /* name + costume popover */
 .name-pop{
-  position:absolute;z-index:30;transform:translate(-50%,-112%);
-  display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;width:236px;
-  background:rgba(255,255,255,.98);border:1px solid rgba(20,24,28,.16);border-radius:14px;
-  box-shadow:0 22px 40px -22px rgba(0,0,0,.6);font-size:initial;line-height:normal;
+  position:fixed;z-index:80;left:0;top:0;
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px;width:268px;
+  background:rgba(255,255,255,.99);border:1px solid rgba(20,24,28,.16);border-radius:14px;
+  box-shadow:0 22px 44px -20px rgba(0,0,0,.55);font-size:initial;line-height:normal;
 }
-body.night .name-pop{background:rgba(24,27,31,.98);border-color:rgba(235,240,245,.18)}
+body.night .name-pop{background:rgba(24,27,31,.99);border-color:rgba(235,240,245,.18)}
 .np-top{display:flex;gap:6px;align-items:center;width:100%}
 .np-av{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center}
 .np-av img{width:100%;height:100%;object-fit:cover;object-position:50% 6%}
@@ -505,9 +505,9 @@ body.night .name-pop{background:rgba(24,27,31,.98);border-color:rgba(235,240,245
 .np-save{background:var(--accent);color:#fff}
 .np-back{background:var(--soft);color:var(--ink-2);border:1px solid var(--line)}
 .np-x{background:transparent;color:var(--ink-3)}
-.np-lbl{width:100%;font-size:10px;font-weight:800;color:var(--ink-3);letter-spacing:.02em;margin-top:2px}
-.np-themes{display:flex;flex-wrap:wrap;gap:4px;width:100%}
-.theme-chip{padding:4px 8px;border-radius:8px;font-size:10.5px;font-weight:800;background:var(--card-2);border:1px solid var(--line);color:var(--ink-2)}
+.np-lbl{width:100%;font-size:10px;font-weight:800;color:var(--ink-3);letter-spacing:.02em;margin-top:4px}
+.np-themes{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}
+.theme-chip{padding:6px 8px;border-radius:9px;font-size:10.5px;font-weight:800;background:var(--card-2);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap;text-align:left}
 .theme-chip.on{background:var(--accent);color:#fff;border-color:transparent}
 
 /* toast */
@@ -624,18 +624,6 @@ body.night .name-pop{background:rgba(24,27,31,.98);border-color:rgba(235,240,245
             <span class="team-badge" style="left:78.6%;top:59.2%">📣 마케팅·디자인팀</span>
 
             <div class="chars" id="chars" aria-hidden="true"></div>
-
-            <div class="name-pop" id="namePop" hidden>
-              <div class="np-top">
-                <div class="np-av" id="namePopAv"></div>
-                <input id="namePopInput" maxlength="8" placeholder="새 이름" aria-label="새 이름">
-                <button class="np-save" id="namePopSave" type="button">저장</button>
-                <button class="np-back" id="namePopBack" type="button" title="기본 이름으로">↺</button>
-                <button class="np-x" id="namePopX" type="button" aria-label="닫기">✕</button>
-              </div>
-              <span class="np-lbl">👗 코디 바꾸기</span>
-              <div class="np-themes" id="npThemes"></div>
-            </div>
           </div>
         </div>
         <p class="map-hint">← 옆으로 밀어서 세 구역을 둘러보세요 →</p>
@@ -819,6 +807,18 @@ body.night .name-pop{background:rgba(24,27,31,.98);border-color:rgba(235,240,245
   </div>
 </div>
 
+<div class="name-pop" id="namePop" hidden>
+  <div class="np-top">
+    <div class="np-av" id="namePopAv"></div>
+    <input id="namePopInput" maxlength="8" placeholder="새 이름" aria-label="새 이름">
+    <button class="np-save" id="namePopSave" type="button">저장</button>
+    <button class="np-back" id="namePopBack" type="button" title="기본 이름으로">↺</button>
+    <button class="np-x" id="namePopX" type="button" aria-label="닫기">✕</button>
+  </div>
+  <span class="np-lbl">👗 코디 바꾸기</span>
+  <div class="np-themes" id="npThemes"></div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -932,7 +932,8 @@ const CHARS = [
 ];
 
 const LINES = {
-  move:['자료 들고 이동 중!','회의실로 이동!','자리로 복귀 중!','서류 챙겨 갑니다!'],
+  moveToMeet:['회의실로 이동!','자료 들고 회의실로!','회의 안건 챙겨 갑니다!'],
+  moveToDesk:['자리로 복귀 중!','책상으로 돌아갑니다!','후속 업무하러 복귀!'],
   react:['네, 확인했어요!','바로 챙길게요!','여기 있습니다!','진행 상황 공유할게요'],
   doodle:['사장님, 지시 주시면 바로 갑니다','보고는 제가 모아 둘게요','전원 대기 중입니다']
 };
@@ -1068,8 +1069,8 @@ const EXTRA_SEATS = {
   s_som:[67.4,47.0], s_momo:[76.4,47.0], s_yuri:[79.7,47.0], s_popo:[88.7,47.0],
   s_lala:[76.4,67.7], s_ruru:[85.6,67.7], s_mimi:[75.2,78.9], s_coco:[85.3,78.9],
   o_desk:[77.0,23.7],
-  c_l1:[41.6,45.3], c_l2:[41.6,52.0], c_l3:[41.6,58.7], c_l4:[41.6,65.4],
-  c_r1:[53.5,45.7], c_r2:[53.5,52.3], c_r3:[53.5,59.0], c_r4:[53.5,65.7]
+  c_l1:[41.4,45.3], c_l2:[41.4,52.0], c_l3:[41.4,58.7], c_l4:[41.4,65.4],
+  c_r1:[53.9,45.7], c_r2:[53.9,52.3], c_r3:[53.9,59.0], c_r4:[53.9,65.7]
 };
 Object.entries(EXTRA_SEATS).forEach(([k,v]) => NODES[k] = v);
 
@@ -1216,7 +1217,8 @@ function sendTo(n, mode, delay){
   n.state = 'wait';
   n.departAt = performance.now() + (delay || 0);
   n.el.classList.remove('working', 'sit', 'work-meet');
-  if(Math.random() < .5) say(n, LINES.move[Math.floor(Math.random()*LINES.move.length)], 1800);
+  const pool = (mode === 'meeting') ? LINES.moveToMeet : LINES.moveToDesk;
+  if(Math.random() < .6) say(n, pool[Math.floor(Math.random()*pool.length)], 1800);
 }
 function seatKey(n, mode){
   const map = SEATS[n.cfg.id] || {};
@@ -1281,10 +1283,17 @@ function showNamePop(n){
   const av = $('#namePopAv');
   av.innerHTML = c.kind === 'doodle' ? 'ㄷ' : '<img src="' + spriteOf(c) + '" alt="">';
   namePopInput.value = dispOf(c);
-  namePop.style.left = n.x + '%';
-  namePop.style.top  = n.y + '%';
   renderThemeChips();
   namePop.hidden = false;
+  const r = n.el.getBoundingClientRect();
+  const pw = namePop.offsetWidth || 268;
+  const ph = namePop.offsetHeight || 160;
+  let left = r.left + r.width / 2 - pw / 2;
+  left = Math.max(10, Math.min(window.innerWidth - pw - 10, left));
+  let top = r.top - ph - 12;
+  if(top < 10) top = Math.min(window.innerHeight - ph - 10, r.bottom + 12);
+  namePop.style.left = Math.round(left) + 'px';
+  namePop.style.top = Math.round(top) + 'px';
   setTimeout(() => { namePopInput.focus(); namePopInput.select(); }, 30);
 }
 function hideNamePop(){ namePop.hidden = true; namePopId = null; }
