@@ -1139,9 +1139,9 @@ const nodes = [];
 const stageSize = () => ({ w: stage.clientWidth || 1, h: stage.clientHeight || 1 });
 
 /* doorways drawn in the art, used when the crew moves between rooms */
-const DOOR_MC = [34.4, 69];    // 대회의실 ↔ 두들 지휘실
-const DOOR_CL = [66.2, 70];    // 두들 지휘실 ↔ 자료조사실
-const WALK_Y  = 85.5;          // front aisle of every room
+const DOOR_MC = [34.4, 70];    // 대회의실 ↔ 두들 지휘실
+const DOOR_CL = [66.2, 71];    // 두들 지휘실 ↔ 자료조사실
+const WALK_Y  = 87;            // front aisle of every room
 const ROOM_ORDER = ['meeting','center','lounge'];
 const WORK_CLASS = ['work-typing','work-research','work-meet'];
 
@@ -1234,13 +1234,16 @@ function routeFor(n, mode){
   const targetRoom = (mode === 'meeting') ? 'meeting' : n.cfg.zone;
   const from = n.room;
   if(from === targetRoom) return [target.slice()];
+  /* walk out through the front aisle, cross at the doorway, then step in */
   const pts = [[n.x, WALK_Y]];
   let i = ROOM_ORDER.indexOf(from), j = ROOM_ORDER.indexOf(targetRoom);
   const dir = i < j ? 1 : -1;
   while(i !== j){
     const nxt = ROOM_ORDER[i + dir];
     const door = (ROOM_ORDER[i] === 'meeting' || nxt === 'meeting') ? DOOR_MC : DOOR_CL;
-    pts.push(door.slice());
+    pts.push([door[0], WALK_Y]);
+    pts.push([door[0], door[1]]);
+    if(nxt !== targetRoom) pts.push([door[0], WALK_Y]);
     i += dir;
   }
   pts.push(target.slice());
